@@ -862,6 +862,7 @@
     };
 
     const AIRCRAFT_SIDE_VIEWS = {
+      BCS3: "https://www.flightradar24.com/static/images/sideviews/thumbnails/BCS3.jpg",
       A359: "https://www.flightradar24.com/static/images/sideviews/thumbnails/A359.jpg",
       A35K: "https://www.flightradar24.com/static/images/sideviews/thumbnails/A35K.jpg",
       A339: "https://www.flightradar24.com/static/images/sideviews/thumbnails/A339.jpg",
@@ -874,6 +875,39 @@
       "west air": "https://www.westair.cn/dotCms/webfile/content/hearderbar/logo%20-dark_zh_CN.png?language_id=1",
       "azul": "https://upload.wikimedia.org/wikipedia/commons/5/52/Logo_da_Azul_Linhas_A%C3%A9reas_Brasileiras.svg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
       "colorful guizhou airlines": "https://www.gz-gcac.com/upload/image/2023/10/11/13ac14da-7d14-422b-8a61-434fe22a4f21.png"
+    };
+
+    const AIRLINE_DOMAIN = {
+      "delta air lines": "delta.com",
+      "aer lingus": "aerlingus.com",
+      "wizz air": "wizzair.com",
+      "air canada": "aircanada.com",
+      "etihad airways": "etihad.com",
+      "tap air portugal": "flytap.com",
+      "jetsmart": "jetsmart.com",
+      "qatar airways": "qatarairways.com",
+      "malaysia airlines": "malaysiaairlines.com",
+      "hong kong express": "hkexpress.com",
+      "united airlines": "united.com",
+      "swiss": "swiss.com",
+      "riyadh air": "riyadhair.com",
+      "china express airlines": "chinaexpressair.com",
+      "indigo": "goindigo.in",
+      "jetblue": "jetblue.com",
+      "turkish airlines": "turkishairlines.com",
+      "finnair": "finnair.com",
+      "mea": "mea.com.lb",
+      "jazeera airways": "jazeeraairways.com",
+      "american airlines": "aa.com",
+      "airblue": "airblue.com",
+      "qantaslink": "qantas.com",
+      "jin air": "jinair.com",
+      "air india": "airindia.com",
+      "breeze airways": "flybreeze.com",
+      "icelandair": "icelandair.com",
+      "croatia airlines": "croatiaairlines.com",
+      "gulf air": "gulfair.com",
+      "easyjet": "easyjet.com"
     };
 
     const AIRLINE_COUNTRY = {
@@ -958,7 +992,10 @@
 
     function getAirlineLogo(airline) {
       const key = (airline || "").toLowerCase().trim();
-      return AIRLINE_LOGOS[key] || "";
+      if (AIRLINE_LOGOS[key]) return AIRLINE_LOGOS[key];
+      const domain = AIRLINE_DOMAIN[key];
+      if (!domain) return "";
+      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
     }
 
     function airlineLogoHtml(airline) {
@@ -991,7 +1028,7 @@
 
     function getAircraftFamily(modelStr) {
       const m = (modelStr || "").toUpperCase().replace(/\s+/g, "");
-      if (/A220/.test(m)) return "A220";
+      if (/A220|BCS1|BCS3/.test(m)) return "A220";
       if (/A350|A359|A35K/.test(m)) return "A350";
       if (/A330|A339/.test(m)) return "A330NEO";
       if (/A321|A21N/.test(m)) return "A321NEO";
@@ -1001,6 +1038,9 @@
 
     function getAircraftVisual(modelStr) {
       const m = (modelStr || "").toUpperCase().replace(/\s+/g, "");
+      if (/A220|BCS1|BCS3/.test(m)) {
+        return { code: "BCS3", url: AIRCRAFT_SIDE_VIEWS.BCS3 };
+      }
       if (/A350-?1000|A35K/.test(m)) {
         return { code: "A35K", url: AIRCRAFT_SIDE_VIEWS.A35K };
       }
