@@ -354,18 +354,22 @@
     .airline-logo-badge {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
+      gap: 5px;
       background: #ffffff;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 999px;
-      padding: 2px 8px;
-      height: 21px;
+      padding: 2px 8px 2px 5px;
+      height: 22px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #1e293b;
     }
     .airline-logo-img {
-      max-height: 15px;
-      max-width: 72px;
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
       object-fit: contain;
-      display: block;
+      display: inline-block;
     }
 
     /* Cartes d'embarquement style Aviation Flights */
@@ -498,6 +502,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -989,22 +994,29 @@
       const key = (airline || "").toLowerCase().trim();
       const domain = AIRLINE_DOMAIN[key];
       if (!domain) return "";
-      return `https://logo.clearbit.com/${domain}`;
+      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+    }
+
+    function getAirlineCode(airline) {
+      const words = (airline || "")
+        .replace(/[^a-zA-Z\s]/g, "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      if (!words.length) return "AIR";
+      if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
+      return (words[0][0] + words[1][0]).toUpperCase();
     }
 
     function airlineLogoHtml(airline) {
       const label = airline && airline !== "—" ? airline : "";
+      if (!label) return "";
       const logoUrl = getAirlineLogo(label);
-      if (!logoUrl) return "";
+      const shortCode = getAirlineCode(label);
       return `
-        <span class="airline-logo-badge" title="Logo ${label}">
-          <img
-            class="airline-logo-img"
-            src="${logoUrl}"
-            alt="${label}"
-            loading="lazy"
-            onerror="this.parentElement.style.display='none'"
-          />
+        <span class="airline-logo-badge" title="${label}">
+          ${logoUrl ? `<img class="airline-logo-img" src="${logoUrl}" alt="${label}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+          <span>${shortCode}</span>
         </span>
       `;
     }
