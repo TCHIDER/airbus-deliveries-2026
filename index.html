@@ -1,1 +1,1220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compteur Livraisons Airbus 2026 — Objectif 870</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #f8fafc;
+      --surface-2: #f1f5f9;
+      --border: #dbe4ee;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+    }
 
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top center, #e0ecff 0%, #eef2f7 42%, #f1f5f9 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 18px 52px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .disclaimer {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .author-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #dbe4ee;
+      border-radius: 999px;
+      padding: 6px 8px 6px 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .author-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .linkedin-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #0a66c2;
+      color: #ffffff;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .linkedin-btn:hover {
+      background: #004182;
+      transform: translateY(-1px);
+    }
+    .linkedin-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      display: block;
+    }
+
+    /* Bloc Progression Annuelle */
+    .progress-box {
+      background: #ffffff;
+      border: 1px solid #dbe4ee;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .progress-head strong { font-size: 15px; color: var(--text); }
+    .progress-meta { color: var(--muted); font-size: 12px; }
+
+    .bar-track {
+      height: 12px;
+      width: 100%;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-base { background: var(--blue); height: 100%; }
+    .bar-dec { background: var(--green); height: 100%; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #dbe4ee;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .kpi-value.amber { color: var(--amber); }
+    .kpi-value.green { color: var(--green); }
+    .kpi-sub {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .filters-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-width: 280px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .filter-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+    input.search {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      min-width: 230px;
+      outline: none;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    input.search:focus { border-color: var(--blue); }
+
+    .pill {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: #475569;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill:hover { color: var(--text); border-color: var(--border-strong); }
+    .pill.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+      font-weight: 600;
+    }
+    .pill.aircraft-pill.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    /* Ligne de compteurs sous le filtre Aircraft */
+    .filter-counts-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      padding-top: 2px;
+    }
+    .count-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: #334155;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .count-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+    .count-chip.active {
+      background: var(--amber-soft);
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .count-num {
+      background: #e2e8f0;
+      color: var(--text);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .count-chip.active .count-num {
+      background: #fde68a;
+      color: #78350f;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .view-btn.active {
+      background: var(--text);
+      color: #ffffff;
+    }
+
+    /* Groupes de date */
+    .date-heading {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 24px 0 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      color: var(--text);
+    }
+    .date-heading span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Drapeau compagnie */
+    .flag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px 2px 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .flag-img {
+      width: 18px;
+      height: 13px;
+      border-radius: 2px;
+      object-fit: cover;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      display: inline-block;
+    }
+
+    /* Cartes d'embarquement style Aviation Flights */
+    .boarding-card {
+      background: #ffffff;
+      border: 1px solid #dbe4ee;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .boarding-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--amber);
+    }
+
+    .bc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .bc-model {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .bc-airline {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--amber);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .bc-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--green-border);
+      background: var(--green-bg);
+      color: #15803d;
+    }
+    .badge.site {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: #334155;
+    }
+
+    /* Zone trajet + photo/silhouette avion */
+    .bc-body {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 780px) {
+      .bc-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .aircraft-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      position: relative;
+    }
+    .aircraft-box img {
+      max-width: 100%;
+      max-height: 92px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .bc-route {
+      display: grid;
+      grid-template-columns: minmax(90px, 1fr) 2fr minmax(130px, 1fr);
+      align-items: center;
+      gap: 14px;
+      padding: 6px 0;
+    }
+    .airport-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .airport-code {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1.1;
+    }
+    .airport-city {
+      font-size: 12px;
+      color: #334155;
+      font-weight: 500;
+    }
+    .airport-right { text-align: right; }
+    .airport-right .airport-code {
+      font-size: 18px;
+      color: var(--text);
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .route-line {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .route-status {
+      color: var(--text);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .dashed {
+      border-top: 1.5px dashed #94a3b8;
+      position: relative;
+      height: 1px;
+      margin: 0 4px 6px;
+    }
+    .dashed::after {
+      content: "✈";
+      position: absolute;
+      left: 50%;
+      top: -10px;
+      transform: translateX(-50%);
+      background: #ffffff;
+      padding: 0 6px;
+      color: var(--amber);
+      font-size: 13px;
+    }
+
+    .bc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .meta-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .meta-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+    .meta-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .reg-link {
+      color: #b45309;
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      padding: 2px 7px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .reg-link:hover {
+      background: #fef3c7;
+      text-decoration: underline;
+    }
+
+    .track-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .track-btn:hover {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    /* Vue Tableau */
+    .table-wrap {
+      background: #ffffff;
+      border: 1px solid #dbe4ee;
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface);
+    }
+    tr:last-child td { border-bottom: none; }
+    .table-thumb {
+      height: 28px;
+      max-width: 84px;
+      object-fit: contain;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Compteur Livraisons Airbus 2026 — Objectif 870</h1>
+        <p class="disclaimer">Not affiliated with Airbus · Built using public data</p>
+      </div>
+
+      <div class="author-badge">
+        <span class="author-name">Mouadth HADDALA</span>
+        <a
+          class="linkedin-btn"
+          href="https://www.linkedin.com/in/mouadth-haddala/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="LinkedIn de Mouadth HADDALA"
+          title="LinkedIn — Mouadth HADDALA"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z" />
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <section class="progress-box">
+      <div class="progress-head">
+        <strong id="progressTitle">Progression annuelle : — / 870 appareils</strong>
+        <span class="progress-meta" id="progressMeta">Base fin nov. : 709 · Objectif déc. : 161</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-base" id="barBase" style="width: 0%"></div>
+        <div class="bar-dec" id="barDec" style="width: 0%"></div>
+      </div>
+      <div class="legend" id="progressLegend"></div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total confirmé 2026</div>
+        <div class="kpi-value" id="kpiTotal">— / 870</div>
+        <div class="kpi-sub" id="kpiTotalPct">— % de l'objectif annuel</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Manquants pour 870</div>
+        <div class="kpi-value amber" id="kpiRemaining">— avions</div>
+        <div class="kpi-sub" id="kpiDaysLeft">— jours restants en déc.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Confirmés Décembre</div>
+        <div class="kpi-value green" id="kpiDec">— / 161</div>
+        <div class="kpi-sub" id="kpiDecPct">— % de l'objectif de déc.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cadence Décembre</div>
+        <div class="kpi-value" id="kpiPace">— /j</div>
+        <div class="kpi-sub" id="kpiReqPace">Requis : — avions/jour</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="filters-stack">
+        <div class="filters">
+          <input id="searchInput" class="search" type="text" placeholder="Rechercher : HA-LNK, Wizz, A321..." />
+          <span class="filter-group-label">Site :</span>
+          <button class="pill active" data-site="ALL">Tous sites</button>
+          <button class="pill" data-site="TLS">TLS</button>
+          <button class="pill" data-site="XFW">XFW</button>
+          <button class="pill" data-site="YMX">YMX</button>
+          <button class="pill" data-site="TSN">TSN</button>
+          <button class="pill" data-site="BFM">BFM</button>
+        </div>
+
+        <div class="filters" id="aircraftFilters">
+          <span class="filter-group-label">Aircraft :</span>
+          <button class="pill aircraft-pill active" data-aircraft="ALL">Tous aircraft</button>
+          <button class="pill aircraft-pill" data-aircraft="A320NEO">A320neo</button>
+          <button class="pill aircraft-pill" data-aircraft="A321NEO">A321neo</button>
+          <button class="pill aircraft-pill" data-aircraft="A330NEO">A330neo</button>
+          <button class="pill aircraft-pill" data-aircraft="A350">A350</button>
+          <button class="pill aircraft-pill" data-aircraft="A220">A220</button>
+        </div>
+
+        <div class="filter-counts-row" id="filterCountsRow"></div>
+      </div>
+
+      <div class="view-toggle">
+        <button class="view-btn active" id="btnCards">Cards</button>
+        <button class="view-btn" id="btnTable">Table</button>
+      </div>
+    </div>
+
+    <div id="content"></div>
+  </div>
+
+  <script>
+    // Données statiques à mettre à jour si besoin
+    const DASHBOARD_DATA = {
+      counter: {
+        annualTarget: 870,
+        baselineBeforeDec: 709,
+        decemberTarget: 161,
+        decemberDelivered: 42,
+        ytdDelivered: 751,
+        remainingToTarget: 119,
+        remainingDaysInDec: 15,
+        annualProgressPct: 86.3,
+        decProgressPct: 26.1,
+        actualDailyPace: 2.47,
+        requiredDailyPace: 7.93
+      },
+      deliveries: [
+        {
+          deliveredAt: "2026-12-17T17:15:00Z",
+          type: "A320N",
+          msn: "",
+          registrations: "EI-NSI",
+          airline: "Aer Lingus",
+          route: "TLS",
+          summary: "delivered to Aer Lingus"
+        },
+        {
+          deliveredAt: "2026-12-16T14:00:00Z",
+          type: "A320N",
+          msn: "",
+          registrations: "CC-AWN",
+          airline: "JetSMART",
+          route: "BFM",
+          summary: "delivered to JetSMART"
+        }
+      ]
+    };
+
+    const CITY_MAP = {
+      TLS: "Toulouse",
+      XFW: "Hamburg",
+      YMX: "Montreal",
+      TSN: "Tianjin",
+      BFM: "Mobile"
+    };
+
+    const AIRCRAFT_LABELS = {
+      ALL: "Tous aircraft",
+      A320NEO: "A320neo",
+      A321NEO: "A321neo",
+      A330NEO: "A330neo",
+      A350: "A350",
+      A220: "A220"
+    };
+
+    const AIRCRAFT_SIDE_VIEWS = {
+      A359: "https://www.flightradar24.com/static/images/sideviews/thumbnails/A359.jpg",
+      A35K: "https://www.flightradar24.com/static/images/sideviews/thumbnails/A35K.jpg",
+      A339: "https://www.flightradar24.com/static/images/sideviews/thumbnails/A339.jpg",
+      A20N: "https://www.flightradar24.com/static/images/sideviews/thumbnails/A20N.jpg",
+      A21N: "https://www.flightradar24.com/static/images/sideviews/thumbnails/A21N.jpg"
+    };
+
+    const AIRLINE_COUNTRY = {
+      "aer lingus": { cc: "ie", name: "Irlande" },
+      "wizz air": { cc: "hu", name: "Hongrie" },
+      "air canada": { cc: "ca", name: "Canada" },
+      "etihad airways": { cc: "ae", name: "Émirats arabes unis" },
+      "tap air portugal": { cc: "pt", name: "Portugal" },
+      "jetsmart": { cc: "cl", name: "Chili" },
+      "qatar airways": { cc: "qa", name: "Qatar" },
+      "malaysia airlines": { cc: "my", name: "Malaisie" },
+      "hong kong express": { cc: "hk", name: "Hong Kong" },
+      "united airlines": { cc: "us", name: "États-Unis" },
+      "swiss": { cc: "ch", name: "Suisse" },
+      "riyadh air": { cc: "sa", name: "Arabie saoudite" },
+      "china express airlines": { cc: "cn", name: "Chine" },
+      "indigo": { cc: "in", name: "Inde" },
+      "azul": { cc: "br", name: "Brésil" },
+      "jetblue": { cc: "us", name: "États-Unis" },
+      "turkish airlines": { cc: "tr", name: "Turquie" },
+      "colorful guizhou airlines": { cc: "cn", name: "Chine" },
+      "finnair": { cc: "fi", name: "Finlande" },
+      "mea": { cc: "lb", name: "Liban" },
+      "jazeera airways": { cc: "kw", name: "Koweït" },
+      "american airlines": { cc: "us", name: "États-Unis" },
+      "airblue": { cc: "pk", name: "Pakistan" },
+      "qantaslink": { cc: "au", name: "Australie" },
+      "jin air": { cc: "kr", name: "Corée du Sud" },
+      "air india": { cc: "in", name: "Inde" },
+      "breeze airways": { cc: "us", name: "États-Unis" },
+      "icelandair": { cc: "is", name: "Islande" },
+      "croatia airlines": { cc: "hr", name: "Croatie" },
+      "west air": { cc: "cn", name: "Chine" },
+      "gulf air": { cc: "bh", name: "Bahreïn" },
+      "easyjet": { cc: "gb", name: "Royaume-Uni" }
+    };
+
+    function getCountryFromReg(reg) {
+      const r = (reg || "").toUpperCase().trim();
+      if (r.startsWith("EI-")) return { cc: "ie", name: "Irlande" };
+      if (r.startsWith("HA-")) return { cc: "hu", name: "Hongrie" };
+      if (r.startsWith("C-")) return { cc: "ca", name: "Canada" };
+      if (r.startsWith("A6-")) return { cc: "ae", name: "Émirats arabes unis" };
+      if (r.startsWith("CS-")) return { cc: "pt", name: "Portugal" };
+      if (r.startsWith("CC-")) return { cc: "cl", name: "Chili" };
+      if (r.startsWith("A7-")) return { cc: "qa", name: "Qatar" };
+      if (r.startsWith("9M-")) return { cc: "my", name: "Malaisie" };
+      if (r.startsWith("B-KK") || r.startsWith("B-HL") || r.startsWith("B-HP")) return { cc: "hk", name: "Hong Kong" };
+      if (r.startsWith("B-")) return { cc: "cn", name: "Chine" };
+      if (r.startsWith("N")) return { cc: "us", name: "États-Unis" };
+      if (r.startsWith("HB-")) return { cc: "ch", name: "Suisse" };
+      if (r.startsWith("HZ-")) return { cc: "sa", name: "Arabie saoudite" };
+      if (r.startsWith("VT-")) return { cc: "in", name: "Inde" };
+      if (r.startsWith("PR-") || r.startsWith("PP-")) return { cc: "br", name: "Brésil" };
+      if (r.startsWith("TC-")) return { cc: "tr", name: "Turquie" };
+      if (r.startsWith("OH-")) return { cc: "fi", name: "Finlande" };
+      if (r.startsWith("OD-")) return { cc: "lb", name: "Liban" };
+      if (r.startsWith("9K-")) return { cc: "kw", name: "Koweït" };
+      if (r.startsWith("AP-")) return { cc: "pk", name: "Pakistan" };
+      if (r.startsWith("VH-")) return { cc: "au", name: "Australie" };
+      if (r.startsWith("HL")) return { cc: "kr", name: "Corée du Sud" };
+      if (r.startsWith("TF-")) return { cc: "is", name: "Islande" };
+      if (r.startsWith("9A-")) return { cc: "hr", name: "Croatie" };
+      if (r.startsWith("A9C-")) return { cc: "bh", name: "Bahreïn" };
+      if (r.startsWith("OE-")) return { cc: "at", name: "Autriche" };
+      return null;
+    }
+
+    function getAirlineFlag(airline, reg) {
+      const key = (airline || "").toLowerCase().trim();
+      const found = AIRLINE_COUNTRY[key] || getCountryFromReg(reg);
+      if (!found) return { cc: "", name: "" };
+      return {
+        cc: found.cc,
+        name: found.name,
+        url: `https://flagcdn.com/w20/${found.cc}.png`
+      };
+    }
+
+    function flagHtml(airline, reg) {
+      const f = getAirlineFlag(airline, reg);
+      if (!f.cc) return "";
+      return `
+        <span class="flag-pill" title="${f.name}">
+          <img class="flag-img" src="${f.url}" alt="${f.name}" loading="lazy" onerror="this.style.display='none'" />
+          <span>${f.name}</span>
+        </span>
+      `;
+    }
+
+    function getAircraftFamily(modelStr) {
+      const m = (modelStr || "").toUpperCase().replace(/\s+/g, "");
+      if (/A220/.test(m)) return "A220";
+      if (/A350|A359|A35K/.test(m)) return "A350";
+      if (/A330|A339/.test(m)) return "A330NEO";
+      if (/A321|A21N/.test(m)) return "A321NEO";
+      if (/A320|A20N/.test(m)) return "A320NEO";
+      return "OTHER";
+    }
+
+    function getAircraftVisual(modelStr) {
+      const m = (modelStr || "").toUpperCase().replace(/\s+/g, "");
+      if (/A350-?1000|A35K/.test(m)) {
+        return { code: "A35K", url: AIRCRAFT_SIDE_VIEWS.A35K };
+      }
+      if (/A350|A359/.test(m)) {
+        return { code: "A359", url: AIRCRAFT_SIDE_VIEWS.A359 };
+      }
+      if (/A330|A339/.test(m)) {
+        return { code: "A339", url: AIRCRAFT_SIDE_VIEWS.A339 };
+      }
+      if (/A321|A21N/.test(m)) {
+        return { code: "A21N", url: AIRCRAFT_SIDE_VIEWS.A21N };
+      }
+      if (/A320|A20N/.test(m)) {
+        return { code: "A20N", url: AIRCRAFT_SIDE_VIEWS.A20N };
+      }
+      return { code: "A20N", url: AIRCRAFT_SIDE_VIEWS.A20N };
+    }
+
+    let allDeliveries = [];
+    let currentSite = "ALL";
+    let currentAircraft = "ALL";
+    let currentView = "cards";
+
+    function fr24Url(reg) {
+      return `https://www.flightradar24.com/data/aircraft/${encodeURIComponent((reg || "").trim().toLowerCase())}`;
+    }
+
+    function getSite(route) {
+      const m = (route || "").match(/^(TLS|XFW|YMX|TSN|BFM)\b/i);
+      return m ? m[1].toUpperCase() : "—";
+    }
+
+    function formatDateHeading(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString("fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+      });
+    }
+
+    function formatTimeUtc(iso) {
+      const d = new Date(iso);
+      return d.toISOString().slice(11, 16) + " UTC";
+    }
+
+    function formatShortDate(iso) {
+      const d = new Date(iso);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function renderCounter(payload) {
+      const c = payload.counter;
+
+      document.getElementById("progressTitle").textContent =
+        `Progression annuelle : ${c.ytdDelivered} / ${c.annualTarget} appareils (${c.annualProgressPct} %)`;
+      document.getElementById("progressMeta").textContent =
+        `Base fin nov. : ${c.baselineBeforeDec} · Objectif déc. : ${c.decemberTarget}`;
+
+      document.getElementById("barBase").style.width = `${(c.baselineBeforeDec / c.annualTarget) * 100}%`;
+      document.getElementById("barDec").style.width = `${(c.decemberDelivered / c.annualTarget) * 100}%`;
+
+      document.getElementById("progressLegend").innerHTML = `
+        <span><i class="dot" style="background:var(--blue)"></i>Janv.–Nov. 2026 (${c.baselineBeforeDec})</span>
+        <span><i class="dot" style="background:var(--green)"></i>Livraisons confirmées Décembre (${c.decemberDelivered})</span>
+        <span><i class="dot" style="background:#cbd5e1"></i>Restant (${c.remainingToTarget})</span>
+      `;
+
+      document.getElementById("kpiTotal").textContent = `${c.ytdDelivered} / ${c.annualTarget}`;
+      document.getElementById("kpiTotalPct").textContent = `${c.annualProgressPct} % de l'objectif annuel`;
+      document.getElementById("kpiRemaining").textContent = `${c.remainingToTarget} avions`;
+      document.getElementById("kpiDaysLeft").textContent = `${c.remainingDaysInDec} jours restants en déc.`;
+      document.getElementById("kpiDec").textContent = `${c.decemberDelivered} / ${c.decemberTarget}`;
+      document.getElementById("kpiDecPct").textContent = `${c.decProgressPct} % de l'objectif de déc.`;
+      document.getElementById("kpiPace").textContent = `${c.actualDailyPace} /j`;
+      document.getElementById("kpiReqPace").textContent = `Requis : ${c.requiredDailyPace} avions/jour`;
+    }
+
+    function matchesSearchAndSite(d, ignoreAircraft = false) {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const site = getSite(d.route);
+      const aircraft = getAircraftFamily(d.type);
+      const f = getAirlineFlag(d.airline, d.registrations);
+
+      if (currentSite !== "ALL" && site !== currentSite) return false;
+      if (!ignoreAircraft && currentAircraft !== "ALL" && aircraft !== currentAircraft) return false;
+      if (!q) return true;
+
+      return [d.registrations, d.airline, d.type, d.route, d.summary, f.name]
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    }
+
+    function getFiltered() {
+      return allDeliveries.filter(d => matchesSearchAndSite(d, false));
+    }
+
+    function renderFilterCounts() {
+      const row = document.getElementById("filterCountsRow");
+      const baseList = allDeliveries.filter(d => matchesSearchAndSite(d, true));
+
+      const counts = {
+        ALL: baseList.length,
+        A320NEO: 0,
+        A321NEO: 0,
+        A330NEO: 0,
+        A350: 0,
+        A220: 0
+      };
+
+      baseList.forEach(d => {
+        const fam = getAircraftFamily(d.type);
+        if (counts[fam] !== undefined) counts[fam] += 1;
+      });
+
+      const order = ["ALL", "A320NEO", "A321NEO", "A330NEO", "A350", "A220"];
+      row.innerHTML = `
+        <span class="filter-group-label">Compteurs :</span>
+        ${order.map(key => {
+          const activeClass = currentAircraft === key ? "active" : "";
+          return `
+            <button type="button" class="count-chip ${activeClass}" data-count-aircraft="${key}">
+              <span>${AIRCRAFT_LABELS[key]}</span>
+              <span class="count-num">${counts[key]}</span>
+            </button>
+          `;
+        }).join("")}
+      `;
+
+      row.querySelectorAll(".count-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          setAircraftFilter(chip.dataset.countAircraft);
+        });
+      });
+    }
+
+    function setAircraftFilter(aircraftKey) {
+      currentAircraft = aircraftKey;
+      document.querySelectorAll(".aircraft-pill[data-aircraft]").forEach(b => {
+        b.classList.toggle("active", b.dataset.aircraft === aircraftKey);
+      });
+      render();
+    }
+
+    function renderCards(list) {
+      const container = document.getElementById("content");
+      if (!list.length) {
+        container.innerHTML = `<p style="color:var(--muted)">Aucune livraison ne correspond au filtre.</p>`;
+        return;
+      }
+
+      const groups = {};
+      list.forEach(d => {
+        const day = formatShortDate(d.deliveredAt);
+        if (!groups[day]) groups[day] = [];
+        groups[day].push(d);
+      });
+
+      const html = Object.entries(groups).map(([day, items]) => {
+        const heading = formatDateHeading(items[0].deliveredAt);
+        const cards = items.map(d => {
+          const site = getSite(d.route);
+          const city = CITY_MAP[site] || site;
+          const link = fr24Url(d.registrations);
+          const visual = getAircraftVisual(d.type);
+          const f = getAirlineFlag(d.airline, d.registrations);
+          const airlineLabel = d.airline && d.airline !== "—" ? d.airline : "Compagnie non précisée";
+
+          return `
+            <article class="boarding-card">
+              <div class="bc-top">
+                <div>
+                  <div class="bc-model">${d.type}</div>
+                  <div class="bc-airline">
+                    <span>● ${airlineLabel}</span>
+                    ${flagHtml(d.airline, d.registrations)}
+                  </div>
+                </div>
+                <div class="bc-badges">
+                  <span class="badge site">${site}</span>
+                  <span class="badge">✓ Livré</span>
+                </div>
+              </div>
+
+              <div class="bc-body">
+                <div class="aircraft-box">
+                  <img
+                    src="${visual.url}"
+                    alt="${d.type} (${d.registrations})"
+                    loading="lazy"
+                    onerror="this.style.display='none';"
+                  />
+                </div>
+
+                <div class="bc-route">
+                  <div>
+                    <div class="airport-label">From</div>
+                    <div class="airport-code">${site}</div>
+                    <div class="airport-city">${city}</div>
+                    <div class="airport-city" style="color:var(--muted)">${formatTimeUtc(d.deliveredAt)}</div>
+                  </div>
+                  <div class="route-line">
+                    <div class="route-status">Delivery Flight</div>
+                    <div class="dashed"></div>
+                    <div>${formatShortDate(d.deliveredAt)}</div>
+                  </div>
+                  <div class="airport-right">
+                    <div class="airport-label">To</div>
+                    <div class="airport-code">
+                      ${f.cc ? `<img class="flag-img" src="${f.url}" alt="${f.name}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+                      <span>${airlineLabel}</span>
+                    </div>
+                    <div class="airport-city">${d.summary || "Airbus Delivery"}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bc-meta">
+                <div class="meta-items">
+                  <div>
+                    <div class="meta-label">Registration</div>
+                    <div class="meta-val">
+                      <a class="reg-link" href="${link}" target="_blank" rel="noopener noreferrer">${d.registrations} ↗</a>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="meta-label">Type</div>
+                    <div class="meta-val">${d.type}</div>
+                  </div>
+                  <div>
+                    <div class="meta-label">Date</div>
+                    <div class="meta-val">${formatShortDate(d.deliveredAt)}</div>
+                  </div>
+                </div>
+                <a class="track-btn" href="${link}" target="_blank" rel="noopener noreferrer">
+                  Track Flightradar24
+                </a>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        return `
+          <div class="date-heading">${heading} <span>${items.length} livraison${items.length > 1 ? "s" : ""}</span></div>
+          ${cards}
+        `;
+      }).join("");
+
+      container.innerHTML = html;
+    }
+
+    function renderTable(list) {
+      const container = document.getElementById("content");
+      if (!list.length) {
+        container.innerHTML = `<p style="color:var(--muted)">Aucune livraison ne correspond au filtre.</p>`;
+        return;
+      }
+
+      const rows = list.map(d => {
+        const link = fr24Url(d.registrations);
+        const visual = getAircraftVisual(d.type);
+        return `
+          <tr>
+            <td>${formatShortDate(d.deliveredAt)} ${formatTimeUtc(d.deliveredAt)}</td>
+            <td>${getSite(d.route)}</td>
+            <td><img class="table-thumb" src="${visual.url}" alt="${d.type}" loading="lazy" /></td>
+            <td>${d.type}</td>
+            <td><a class="reg-link" href="${link}" target="_blank" rel="noopener noreferrer">${d.registrations} ↗</a></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span>${d.airline}</span>
+                ${flagHtml(d.airline, d.registrations)}
+              </div>
+            </td>
+            <td>${d.route}</td>
+            <td><a class="track-btn" href="${link}" target="_blank" rel="noopener noreferrer">FR24</a></td>
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date (UTC)</th>
+                <th>Site</th>
+                <th>Profil</th>
+                <th>Modèle</th>
+                <th>Immat.</th>
+                <th>Compagnie</th>
+                <th>Route</th>
+                <th>Suivi</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderFilterCounts();
+      const filtered = getFiltered();
+      if (currentView === "cards") renderCards(filtered);
+      else renderTable(filtered);
+    }
+
+    document.getElementById("searchInput").addEventListener("input", render);
+
+    document.querySelectorAll(".pill[data-site]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill[data-site]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentSite = btn.dataset.site;
+        render();
+      });
+    });
+
+    document.querySelectorAll(".aircraft-pill[data-aircraft]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setAircraftFilter(btn.dataset.aircraft);
+      });
+    });
+
+    document.getElementById("btnCards").addEventListener("click", () => {
+      currentView = "cards";
+      document.getElementById("btnCards").classList.add("active");
+      document.getElementById("btnTable").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("btnTable").addEventListener("click", () => {
+      currentView = "table";
+      document.getElementById("btnTable").classList.add("active");
+      document.getElementById("btnCards").classList.remove("active");
+      render();
+    });
+
+    (function init() {
+      allDeliveries = DASHBOARD_DATA.deliveries || [];
+      renderCounter(DASHBOARD_DATA);
+      render();
+    })();
+  </script>
+</body>
+</html>
