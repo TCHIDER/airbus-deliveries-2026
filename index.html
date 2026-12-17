@@ -330,7 +330,7 @@
       color: var(--muted);
     }
 
-    /* Drapeau compagnie */
+    /* Drapeau & Logo compagnie */
     .flag-pill {
       display: inline-flex;
       align-items: center;
@@ -350,6 +350,22 @@
       object-fit: cover;
       border: 1px solid rgba(15, 23, 42, 0.12);
       display: inline-block;
+    }
+    .airline-logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      height: 21px;
+    }
+    .airline-logo-img {
+      max-height: 15px;
+      max-width: 72px;
+      object-fit: contain;
+      display: block;
     }
 
     /* Cartes d'embarquement style Aviation Flights */
@@ -852,6 +868,43 @@
       A21N: "https://www.flightradar24.com/static/images/sideviews/thumbnails/A21N.jpg"
     };
 
+    const AIRLINE_DOMAIN = {
+      "japan airlines": "jal.co.jp",
+      "delta air lines": "delta.com",
+      "aer lingus": "aerlingus.com",
+      "wizz air": "wizzair.com",
+      "air canada": "aircanada.com",
+      "etihad airways": "etihad.com",
+      "tap air portugal": "flytap.com",
+      "jetsmart": "jetsmart.com",
+      "qatar airways": "qatarairways.com",
+      "malaysia airlines": "malaysiaairlines.com",
+      "hong kong express": "hkexpress.com",
+      "united airlines": "united.com",
+      "swiss": "swiss.com",
+      "riyadh air": "riyadhair.com",
+      "china express airlines": "expressair.cn",
+      "indigo": "goindigo.in",
+      "azul": "voeazul.com.br",
+      "jetblue": "jetblue.com",
+      "turkish airlines": "turkishairlines.com",
+      "colorful guizhou airlines": "gyair.cn",
+      "finnair": "finnair.com",
+      "mea": "mea.com.lb",
+      "jazeera airways": "jazeeraairways.com",
+      "american airlines": "aa.com",
+      "airblue": "airblue.com",
+      "qantaslink": "qantas.com",
+      "jin air": "jinair.com",
+      "air india": "airindia.com",
+      "breeze airways": "flybreeze.com",
+      "icelandair": "icelandair.com",
+      "croatia airlines": "croatiaairlines.com",
+      "west air": "westair.cn",
+      "gulf air": "gulfair.com",
+      "easyjet": "easyjet.com"
+    };
+
     const AIRLINE_COUNTRY = {
       "japan airlines": { cc: "jp", name: "Japon" },
       "delta air lines": { cc: "us", name: "États-Unis" },
@@ -930,6 +983,30 @@
         name: found.name,
         url: `https://flagcdn.com/w20/${found.cc}.png`
       };
+    }
+
+    function getAirlineLogo(airline) {
+      const key = (airline || "").toLowerCase().trim();
+      const domain = AIRLINE_DOMAIN[key];
+      if (!domain) return "";
+      return `https://logo.clearbit.com/${domain}`;
+    }
+
+    function airlineLogoHtml(airline) {
+      const label = airline && airline !== "—" ? airline : "";
+      const logoUrl = getAirlineLogo(label);
+      if (!logoUrl) return "";
+      return `
+        <span class="airline-logo-badge" title="Logo ${label}">
+          <img
+            class="airline-logo-img"
+            src="${logoUrl}"
+            alt="${label}"
+            loading="lazy"
+            onerror="this.parentElement.style.display='none'"
+          />
+        </span>
+      `;
     }
 
     function flagHtml(airline, reg) {
@@ -1134,6 +1211,7 @@
                   <div class="bc-airline">
                     <span>● ${airlineLabel}</span>
                     ${flagHtml(d.airline, d.registrations)}
+                    ${airlineLogoHtml(d.airline)}
                   </div>
                 </div>
                 <div class="bc-badges">
@@ -1168,6 +1246,7 @@
                     <div class="airport-label">To</div>
                     <div class="airport-code">
                       ${f.cc ? `<img class="flag-img" src="${f.url}" alt="${f.name}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+                      ${airlineLogoHtml(d.airline)}
                       <span>${airlineLabel}</span>
                     </div>
                     <div class="airport-city">${d.summary || "Airbus Delivery"}</div>
@@ -1230,6 +1309,7 @@
               <div style="display:flex;align-items:center;gap:8px;">
                 <span>${d.airline}</span>
                 ${flagHtml(d.airline, d.registrations)}
+                ${airlineLogoHtml(d.airline)}
               </div>
             </td>
             <td>${d.route}</td>
