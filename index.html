@@ -330,7 +330,7 @@
       color: var(--muted);
     }
 
-    /* Drapeau & Badge compagnie */
+    /* Drapeau & Logo compagnie */
     .flag-pill {
       display: inline-flex;
       align-items: center;
@@ -354,14 +354,18 @@
     .airline-logo-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      border: 1px solid var(--border-strong);
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 2px 8px 2px 6px;
+      padding: 2px 8px;
       height: 22px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
+    }
+    .airline-logo-img {
+      max-height: 15px;
+      max-width: 78px;
+      object-fit: contain;
+      display: block;
     }
 
     /* Cartes d'embarquement style Aviation Flights */
@@ -865,41 +869,11 @@
       A21N: "https://www.flightradar24.com/static/images/sideviews/thumbnails/A21N.jpg"
     };
 
-    const AIRLINE_BRAND = {
-      "japan airlines": { code: "JAL", bg: "#e11d48", fg: "#ffffff", accent: "#fda4af" },
-      "delta air lines": { code: "DL", bg: "#1e3a8a", fg: "#ffffff", accent: "#ef4444" },
-      "aer lingus": { code: "EI", bg: "#047857", fg: "#ffffff", accent: "#a7f3d0" },
-      "wizz air": { code: "W6", bg: "#c026d3", fg: "#ffffff", accent: "#38bdf8" },
-      "air canada": { code: "AC", bg: "#dc2626", fg: "#ffffff", accent: "#fecaca" },
-      "etihad airways": { code: "EY", bg: "#92400e", fg: "#fef3c7", accent: "#d97706" },
-      "tap air portugal": { code: "TP", bg: "#15803d", fg: "#ffffff", accent: "#86efac" },
-      "jetsmart": { code: "JA", bg: "#0284c7", fg: "#ffffff", accent: "#f97316" },
-      "qatar airways": { code: "QR", bg: "#5c0632", fg: "#ffffff", accent: "#f5d0fe" },
-      "malaysia airlines": { code: "MH", bg: "#1d4ed8", fg: "#ffffff", accent: "#ef4444" },
-      "hong kong express": { code: "UO", bg: "#7e22ce", fg: "#ffffff", accent: "#f97316" },
-      "united airlines": { code: "UA", bg: "#0369a1", fg: "#ffffff", accent: "#38bdf8" },
-      "swiss": { code: "LX", bg: "#dc2626", fg: "#ffffff", accent: "#ffffff" },
-      "riyadh air": { code: "RX", bg: "#311042", fg: "#f3e8ff", accent: "#c084fc" },
-      "china express airlines": { code: "G5", bg: "#1e40af", fg: "#ffffff", accent: "#f59e0b" },
-      "indigo": { code: "6E", bg: "#1e3a8a", fg: "#ffffff", accent: "#38bdf8" },
-      "azul": { code: "AD", bg: "#0369a1", fg: "#ffffff", accent: "#facc15" },
-      "jetblue": { code: "B6", bg: "#1d4ed8", fg: "#ffffff", accent: "#7dd3fc" },
-      "turkish airlines": { code: "TK", bg: "#b91c1c", fg: "#ffffff", accent: "#ffffff" },
-      "colorful guizhou airlines": { code: "GY", bg: "#0f766e", fg: "#ffffff", accent: "#f59e0b" },
-      "finnair": { code: "AY", bg: "#0f172a", fg: "#ffffff", accent: "#38bdf8" },
-      "mea": { code: "ME", bg: "#166534", fg: "#ffffff", accent: "#bbf7d0" },
-      "jazeera airways": { code: "J9", bg: "#047857", fg: "#ffffff", accent: "#34d399" },
-      "american airlines": { code: "AA", bg: "#1e293b", fg: "#ffffff", accent: "#ef4444" },
-      "airblue": { code: "PA", bg: "#1d4ed8", fg: "#ffffff", accent: "#60a5fa" },
-      "qantaslink": { code: "QF", bg: "#dc2626", fg: "#ffffff", accent: "#ffffff" },
-      "jin air": { code: "LJ", bg: "#facc15", fg: "#0f172a", accent: "#0284c7" },
-      "air india": { code: "AI", bg: "#9a3412", fg: "#ffffff", accent: "#f59e0b" },
-      "breeze airways": { code: "MX", bg: "#0284c7", fg: "#ffffff", accent: "#bae6fd" },
-      "icelandair": { code: "FI", bg: "#1e3a8a", fg: "#ffffff", accent: "#38bdf8" },
-      "croatia airlines": { code: "OU", bg: "#1d4ed8", fg: "#ffffff", accent: "#ef4444" },
-      "west air": { code: "PN", bg: "#ea580c", fg: "#ffffff", accent: "#fed7aa" },
-      "gulf air": { code: "GF", bg: "#0f766e", fg: "#ffffff", accent: "#c59b27" },
-      "easyjet": { code: "U2", bg: "#ff7700", fg: "#ffffff", accent: "#ffffff" }
+    const AIRLINE_LOGOS = {
+      "japan airlines": "https://www.jal.co.jp/sites/copyright/img/other/logo/logo_jal_353-32.svg",
+      "west air": "https://www.westair.cn/dotCms/webfile/content/hearderbar/logo%20-dark_zh_CN.png?language_id=1",
+      "azul": "https://upload.wikimedia.org/wikipedia/commons/5/52/Logo_da_Azul_Linhas_A%C3%A9reas_Brasileiras.svg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+      "colorful guizhou airlines": "https://www.gz-gcac.com/upload/image/2023/10/11/13ac14da-7d14-422b-8a61-434fe22a4f21.png"
     };
 
     const AIRLINE_COUNTRY = {
@@ -982,25 +956,24 @@
       };
     }
 
+    function getAirlineLogo(airline) {
+      const key = (airline || "").toLowerCase().trim();
+      return AIRLINE_LOGOS[key] || "";
+    }
+
     function airlineLogoHtml(airline) {
       const label = airline && airline !== "—" ? airline : "";
-      if (!label) return "";
-      const key = label.toLowerCase().trim();
-      const brand = AIRLINE_BRAND[key] || {
-        code: label.slice(0, 2).toUpperCase(),
-        bg: "#334155",
-        fg: "#ffffff",
-        accent: "#94a3b8"
-      };
-
+      const logoUrl = getAirlineLogo(label);
+      if (!logoUrl) return "";
       return `
-        <span
-          class="airline-logo-badge"
-          title="${label}"
-          style="background:${brand.bg};color:${brand.fg};border-color:${brand.accent};"
-        >
-          <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${brand.accent};"></span>
-          <span>${brand.code}</span>
+        <span class="airline-logo-badge" title="Logo ${label}">
+          <img
+            class="airline-logo-img"
+            src="${logoUrl}"
+            alt="${label}"
+            loading="lazy"
+            onerror="this.parentElement.style.display='none'"
+          />
         </span>
       `;
     }
