@@ -437,7 +437,7 @@
     /* Zone trajet + photo/silhouette avion */
     .bc-body {
       display: grid;
-      grid-template-columns: 240px 1fr;
+      grid-template-columns: minmax(280px, 340px) 1fr;
       gap: 18px;
       align-items: center;
     }
@@ -451,7 +451,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      height: 112px;
+      height: 138px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -461,18 +461,20 @@
     }
     .aircraft-box img {
       max-width: 100%;
-      max-height: 92px;
+      max-height: 116px;
       object-fit: contain;
       display: block;
     }
     .aircraft-box.is-photo {
       padding: 0;
+      height: 168px;
     }
     .aircraft-box.is-photo img {
       width: 100%;
       height: 100%;
       max-height: none;
       object-fit: cover;
+      object-position: center 62%;
       border-radius: 11px;
     }
 
@@ -1430,4 +1432,3 @@
   </script>
 </body>
 </html>
-```[cite: 7, 8]
