@@ -806,19 +806,19 @@
       };
     }
 
-    // Extract du 18/12/2026 (52 livraisons confirmées en décembre)
+    // Extract du 18/12/2026 (53 livraisons confirmées en décembre, incluant VN-A206)
     const DEFAULT_EXTRACT_2026_12_18 = {
       "rangeStart": "2026-12-01T00:00:00.000Z",
-      "rangeEnd": "2026-12-18T20:56:00.711Z",
-      "scrapedAt": "2026-12-18T20:56:47.019Z",
-      "decemberDeliveriesCount": 52,
-      "ytdDelivered2026": 761,
-      "remainingTo870": 109,
+      "rangeEnd": "2026-12-18T21:12:00.000Z",
+      "scrapedAt": "2026-12-18T21:12:00.000Z",
+      "decemberDeliveriesCount": 53,
+      "ytdDelivered2026": 762,
+      "remainingTo870": 108,
       "decemberDeliveriesByMsn": {
-        "REG-VN-A821": { "key": "REG-VN-A821", "msn": "—", "type": "A321NX", "registrations": "VN-A206", "airline": "VietJet Air", "route": "TLS → VietJet Air", "deliveredAt": "2026-12-18T20:06:52.000Z", "summary": "On delivery to VietJet Air is Airbus A330-900, VN-A206, from Toulouse" },
         "REG-VN-A821": { "key": "REG-VN-A821", "msn": "—", "type": "A330-900", "registrations": "VN-A821", "airline": "VietJet Air", "route": "TLS → VietJet Air", "deliveredAt": "2026-12-18T20:06:52.000Z", "summary": "On delivery to VietJet Air is Airbus A330-900, VN-A821, from Toulouse" },
         "REG-N351DU": { "key": "REG-N351DU", "msn": "—", "type": "A220-300", "registrations": "N351DU", "airline": "Delta Air Lines", "route": "BFM → Delta Air Lines", "deliveredAt": "2026-12-18T18:22:39.000Z", "summary": "On delivery to Delta Air Lines is Airbus A220-300, N351DU, from Mobile" },
         "REG-VN-A207": { "key": "REG-VN-A207", "msn": "—", "type": "A321NX", "registrations": "VN-A207", "airline": "VietJet Air", "route": "TLS → VietJet Air", "deliveredAt": "2026-12-18T18:22:07.000Z", "summary": "On delivery to VietJet Air is Airbus A321NX, VN-A207, from Toulouse" },
+        "REG-VN-A206": { "key": "REG-VN-A206", "msn": "—", "type": "A321NX", "registrations": "VN-A206", "airline": "VietJet Air", "route": "TLS → VietJet Air", "deliveredAt": "2026-12-18T18:18:00.000Z", "summary": "On delivery to VietJet Air is Airbus A321-271NX, VN-A206, from Toulouse" },
         "REG-VN-A205": { "key": "REG-VN-A205", "msn": "—", "type": "A321NX", "registrations": "VN-A205", "airline": "VietJet Air", "route": "TLS → VietJet Air", "deliveredAt": "2026-12-18T18:21:23.000Z", "summary": "On delivery to VietJet Air is Airbus A321NX, VN-A205, from Toulouse" },
         "REG-VN-A204": { "key": "REG-VN-A204", "msn": "—", "type": "A321NX", "registrations": "VN-A204", "airline": "VietJet Air", "route": "XFW → VietJet Air", "deliveredAt": "2026-12-18T18:20:46.000Z", "summary": "On delivery to VietJet Air is Airbus A321NX, VN-A204, from Hamburg" },
         "REG-F-OLUI": { "key": "REG-F-OLUI", "msn": "—", "type": "A350-900", "registrations": "F-OLUI", "airline": "Aircalin", "route": "TLS → Aircalin", "deliveredAt": "2026-12-18T15:49:59.000Z", "summary": "On delivery to Aircalin is Airbus A350-900, F-OLUI, from Toulouse" },
@@ -911,7 +911,7 @@
 
     const AIRLINE_DOMAIN = {
       "starlux": "starlux-airlines.com",
-      "": "vietjetair.com",
+      "vietjet air": "vietjetair.com",
       "aircalin": "aircalin.com",
       "cathay pacific": "cathaypacific.com",
       "delta air lines": "delta.com",
@@ -948,7 +948,7 @@
 
     const AIRLINE_COUNTRY = {
       "starlux": { cc: "tw", name: "Taïwan" },
-      "": { cc: "vn", name: "Vietnam" },
+      "vietjet air": { cc: "vn", name: "Vietnam" },
       "aircalin": { cc: "nc", name: "Nouvelle-Calédonie" },
       "cathay pacific": { cc: "hk", name: "Hong Kong" },
       "japan airlines": { cc: "jp", name: "Japon" },
