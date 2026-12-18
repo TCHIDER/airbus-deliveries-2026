@@ -457,12 +457,23 @@
       justify-content: center;
       padding: 10px 12px;
       position: relative;
+      overflow: hidden;
     }
     .aircraft-box img {
       max-width: 100%;
       max-height: 92px;
       object-fit: contain;
       display: block;
+    }
+    .aircraft-box.is-photo {
+      padding: 0;
+    }
+    .aircraft-box.is-photo img {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      object-fit: cover;
+      border-radius: 11px;
     }
 
     .bc-route {
@@ -624,6 +635,12 @@
       max-width: 84px;
       object-fit: contain;
       vertical-align: middle;
+    }
+    .table-thumb.is-photo {
+      width: 56px;
+      height: 34px;
+      object-fit: cover;
+      border-radius: 5px;
     }
   </style>
 </head>
@@ -872,6 +889,11 @@
       A21N: "https://www.flightradar24.com/static/images/sideviews/thumbnails/A21N.jpg"
     };
 
+    // Photos personnelles ciblées (les autres immatriculations gardent la silhouette FR24)
+    const AIRCRAFT_PHOTOS = {
+      "F-OLUI": "./assets/photos/F-OLUI.JPG"
+    };
+
     const AIRLINE_LOGOS = {
       "japan airlines": "https://www.jal.co.jp/sites/copyright/img/other/logo/logo_jal_353-32.svg",
       "west air": "https://www.westair.cn/dotCms/webfile/content/hearderbar/logo%20-dark_zh_CN.png?language_id=1",
@@ -1043,27 +1065,23 @@
       return "OTHER";
     }
 
-    function getAircraftVisual(modelStr) {
+    function getSideViewUrl(modelStr) {
       const m = (modelStr || "").toUpperCase().replace(/\s+/g, "");
-      if (/A220|BCS1|BCS3/.test(m)) {
-        return { code: "BCS3", url: AIRCRAFT_SIDE_VIEWS.BCS3 };
+      if (/A220|BCS1|BCS3/.test(m)) return AIRCRAFT_SIDE_VIEWS.BCS3;
+      if (/A350-?1000|A35K/.test(m)) return AIRCRAFT_SIDE_VIEWS.A35K;
+      if (/A350|A359/.test(m)) return AIRCRAFT_SIDE_VIEWS.A359;
+      if (/A330|A339/.test(m)) return AIRCRAFT_SIDE_VIEWS.A339;
+      if (/A321|A21N/.test(m)) return AIRCRAFT_SIDE_VIEWS.A21N;
+      return AIRCRAFT_SIDE_VIEWS.A20N;
+    }
+
+    function getAircraftVisual(modelStr, reg = "") {
+      const cleanReg = (reg || "").toUpperCase().trim();
+      const fallbackUrl = getSideViewUrl(modelStr);
+      if (AIRCRAFT_PHOTOS[cleanReg]) {
+        return { code: "PHOTO", url: AIRCRAFT_PHOTOS[cleanReg], fallbackUrl, isPhoto: true };
       }
-      if (/A350-?1000|A35K/.test(m)) {
-        return { code: "A35K", url: AIRCRAFT_SIDE_VIEWS.A35K };
-      }
-      if (/A350|A359/.test(m)) {
-        return { code: "A359", url: AIRCRAFT_SIDE_VIEWS.A359 };
-      }
-      if (/A330|A339/.test(m)) {
-        return { code: "A339", url: AIRCRAFT_SIDE_VIEWS.A339 };
-      }
-      if (/A321|A21N/.test(m)) {
-        return { code: "A21N", url: AIRCRAFT_SIDE_VIEWS.A21N };
-      }
-      if (/A320|A20N/.test(m)) {
-        return { code: "A20N", url: AIRCRAFT_SIDE_VIEWS.A20N };
-      }
-      return { code: "A20N", url: AIRCRAFT_SIDE_VIEWS.A20N };
+      return { code: "SILHOUETTE", url: fallbackUrl, fallbackUrl, isPhoto: false };
     }
 
     let allDeliveries = [];
@@ -1215,7 +1233,7 @@
           const site = getSite(d.route);
           const city = CITY_MAP[site] || site;
           const link = fr24Url(d.registrations);
-          const visual = getAircraftVisual(d.type);
+          const visual = getAircraftVisual(d.type, d.registrations);
           const f = getAirlineFlag(d.airline, d.registrations);
           const airlineLabel = d.airline && d.airline !== "—" ? d.airline : "Compagnie non précisée";
 
@@ -1237,12 +1255,13 @@
               </div>
 
               <div class="bc-body">
-                <div class="aircraft-box">
+                <div class="aircraft-box ${visual.isPhoto ? "is-photo" : ""}">
                   <img
                     src="${visual.url}"
                     alt="${d.type} (${d.registrations})"
                     loading="lazy"
-                    onerror="this.style.display='none';"
+                    data-fallback="${visual.fallbackUrl}"
+                    onerror="if (!this.dataset.retried) { this.dataset.retried = '1'; this.parentElement.classList.remove('is-photo'); this.src = this.dataset.fallback; } else { this.style.display='none'; }"
                   />
                 </div>
 
@@ -1313,12 +1332,21 @@
 
       const rows = list.map(d => {
         const link = fr24Url(d.registrations);
-        const visual = getAircraftVisual(d.type);
+        const visual = getAircraftVisual(d.type, d.registrations);
         return `
           <tr>
             <td>${formatShortDate(d.deliveredAt)} ${formatTimeUtc(d.deliveredAt)}</td>
             <td>${getSite(d.route)}</td>
-            <td><img class="table-thumb" src="${visual.url}" alt="${d.type}" loading="lazy" /></td>
+            <td>
+              <img
+                class="table-thumb ${visual.isPhoto ? "is-photo" : ""}"
+                src="${visual.url}"
+                alt="${d.type}"
+                loading="lazy"
+                data-fallback="${visual.fallbackUrl}"
+                onerror="if (!this.dataset.retried) { this.dataset.retried = '1'; this.classList.remove('is-photo'); this.src = this.dataset.fallback; } else { this.style.display='none'; }"
+              />
+            </td>
             <td>${d.type}</td>
             <td><a class="reg-link" href="${link}" target="_blank" rel="noopener noreferrer">${d.registrations} ↗</a></td>
             <td>
@@ -1402,3 +1430,4 @@
   </script>
 </body>
 </html>
+```[cite: 7, 8]
