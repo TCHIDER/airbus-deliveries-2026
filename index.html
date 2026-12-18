@@ -788,15 +788,16 @@
       };
     }
 
-    // Extract du 18/12/2026 (45 livraisons confirmées en décembre)
+    // Extract du 18/12/2026 (46 livraisons confirmées en décembre)
     const DEFAULT_EXTRACT_2026_12_18 = {
       "sourceAccount": "@NikPhillips666",
       "rangeStart": "2026-12-01T00:00:00.000Z",
-      "scrapedAt": "2026-12-18T11:00:00.000Z",
-      "decemberDeliveriesCount": 45,
-      "ytdDelivered2026": 754,
-      "remainingTo870": 116,
+      "scrapedAt": "2026-12-18T15:55:00.000Z",
+      "decemberDeliveriesCount": 46,
+      "ytdDelivered2026": 755,
+      "remainingTo870": 115,
       "decemberDeliveriesByMsn": {
+        "REG-F-OLUI": { "key": "REG-F-OLUI", "msn": "—", "type": "A350-900", "registrations": "F-OLUI", "airline": "Aircalin", "route": "TLS → Aircalin", "deliveredAt": "2026-12-18T14:45:00.000Z", "summary": "On delivery to Aircalin is Airbus A350-900, F-OLUI, from Toulouse" },
         "REG-B-HQF": { "key": "REG-B-HQF", "msn": "—", "type": "A321-251NX", "registrations": "B-HQF", "airline": "Cathay Pacific", "route": "XFW → Cathay Pacific", "deliveredAt": "2026-12-18T10:46:00.000Z", "summary": "On delivery to Cathay Pacific is Airbus A321-251NX, B-HQF, from Hamburg" },
         "REG-JA19XJ": { "key": "REG-JA19XJ", "msn": "—", "type": "A350-900", "registrations": "JA19XJ", "airline": "Japan Airlines", "route": "TLS → Japan Airlines", "deliveredAt": "2026-12-17T20:33:13.000Z", "summary": "On delivery to Japan Airlines is Airbus A350-900, JA19XJ, from Toulouse" },
         "REG-N356DU": { "key": "REG-N356DU", "msn": "—", "type": "A220-300", "registrations": "N356DU", "airline": "Delta Air Lines", "route": "BFM → Delta Air Lines", "deliveredAt": "2026-12-17T20:31:24.000Z", "summary": "On delivery to Delta Air Lines is Airbus A220-300, N356DU, from Mobile" },
@@ -879,6 +880,7 @@
     };
 
     const AIRLINE_DOMAIN = {
+      "aircalin": "aircalin.com",
       "cathay pacific": "cathaypacific.com",
       "delta air lines": "delta.com",
       "aer lingus": "aerlingus.com",
@@ -913,6 +915,7 @@
     };
 
     const AIRLINE_COUNTRY = {
+      "aircalin": { cc: "nc", name: "Nouvelle-Calédonie" },
       "cathay pacific": { cc: "hk", name: "Hong Kong" },
       "japan airlines": { cc: "jp", name: "Japon" },
       "delta air lines": { cc: "us", name: "États-Unis" },
@@ -952,6 +955,7 @@
 
     function getCountryFromReg(reg) {
       const r = (reg || "").toUpperCase().trim();
+      if (r.startsWith("F-O")) return { cc: "nc", name: "Nouvelle-Calédonie" };
       if (r.startsWith("JA")) return { cc: "jp", name: "Japon" };
       if (r.startsWith("EI-")) return { cc: "ie", name: "Irlande" };
       if (r.startsWith("HA-")) return { cc: "hu", name: "Hongrie" };
