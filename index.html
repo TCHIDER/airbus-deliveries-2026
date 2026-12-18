@@ -625,7 +625,6 @@
       object-fit: contain;
       vertical-align: middle;
     }
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
   </style>
 </head>
 <body>
@@ -693,7 +692,7 @@
         <div class="filters">
           <input id="searchInput" class="search" type="text" placeholder="Rechercher : HA-LNK, Wizz, A321..." />
           <span class="filter-group-label">Site :</span>
-          <button class="pill active" data-site="ALL">All sites</button>
+          <button class="pill active" data-site="ALL">Tous sites</button>
           <button class="pill" data-site="TLS">TLS</button>
           <button class="pill" data-site="XFW">XFW</button>
           <button class="pill" data-site="YMX">YMX</button>
@@ -703,7 +702,7 @@
 
         <div class="filters" id="aircraftFilters">
           <span class="filter-group-label">Aircraft :</span>
-          <button class="pill aircraft-pill active" data-aircraft="ALL">All aircraft</button>
+          <button class="pill aircraft-pill active" data-aircraft="ALL">Tous aircraft</button>
           <button class="pill aircraft-pill" data-aircraft="A320NEO">A320neo</button>
           <button class="pill aircraft-pill" data-aircraft="A321NEO">A321neo</button>
           <button class="pill aircraft-pill" data-aircraft="A330NEO">A330neo</button>
@@ -789,15 +788,16 @@
       };
     }
 
-    // Extract du 17/12/2026 (44 livraisons confirmées en décembre)
-    const DEFAULT_EXTRACT_2026_12_17 = {
+    // Extract du 18/12/2026 (45 livraisons confirmées en décembre)
+    const DEFAULT_EXTRACT_2026_12_18 = {
       "sourceAccount": "@NikPhillips666",
       "rangeStart": "2026-12-01T00:00:00.000Z",
-      "scrapedAt": "2026-12-17T20:36:08.991Z",
-      "decemberDeliveriesCount": 44,
-      "ytdDelivered2026": 753,
-      "remainingTo870": 117,
+      "scrapedAt": "2026-12-18T11:00:00.000Z",
+      "decemberDeliveriesCount": 45,
+      "ytdDelivered2026": 754,
+      "remainingTo870": 116,
       "decemberDeliveriesByMsn": {
+        "REG-B-HQF": { "key": "REG-B-HQF", "msn": "—", "type": "A321-251NX", "registrations": "B-HQF", "airline": "Cathay Pacific", "route": "XFW → Cathay Pacific", "deliveredAt": "2026-12-18T10:46:00.000Z", "summary": "On delivery to Cathay Pacific is Airbus A321-251NX, B-HQF, from Hamburg" },
         "REG-JA19XJ": { "key": "REG-JA19XJ", "msn": "—", "type": "A350-900", "registrations": "JA19XJ", "airline": "Japan Airlines", "route": "TLS → Japan Airlines", "deliveredAt": "2026-12-17T20:33:13.000Z", "summary": "On delivery to Japan Airlines is Airbus A350-900, JA19XJ, from Toulouse" },
         "REG-N356DU": { "key": "REG-N356DU", "msn": "—", "type": "A220-300", "registrations": "N356DU", "airline": "Delta Air Lines", "route": "BFM → Delta Air Lines", "deliveredAt": "2026-12-17T20:31:24.000Z", "summary": "On delivery to Delta Air Lines is Airbus A220-300, N356DU, from Mobile" },
         "REG-EI-NSI": { "key": "REG-EI-NSI", "msn": "—", "type": "A320N", "registrations": "EI-NSI", "airline": "Aer Lingus", "route": "TLS → Aer Lingus", "deliveredAt": "2026-12-17T17:15:13.000Z", "summary": "On delivery to Aer Lingus is Airbus A320N, EI-NSI, from Toulouse" },
@@ -879,6 +879,7 @@
     };
 
     const AIRLINE_DOMAIN = {
+      "cathay pacific": "cathaypacific.com",
       "delta air lines": "delta.com",
       "aer lingus": "aerlingus.com",
       "wizz air": "wizzair.com",
@@ -912,6 +913,7 @@
     };
 
     const AIRLINE_COUNTRY = {
+      "cathay pacific": { cc: "hk", name: "Hong Kong" },
       "japan airlines": { cc: "jp", name: "Japon" },
       "delta air lines": { cc: "us", name: "États-Unis" },
       "aer lingus": { cc: "ie", name: "Irlande" },
@@ -959,7 +961,7 @@
       if (r.startsWith("CC-")) return { cc: "cl", name: "Chili" };
       if (r.startsWith("A7-")) return { cc: "qa", name: "Qatar" };
       if (r.startsWith("9M-")) return { cc: "my", name: "Malaisie" };
-      if (r.startsWith("B-KK") || r.startsWith("B-HL") || r.startsWith("B-HP")) return { cc: "hk", name: "Hong Kong" };
+      if (r.startsWith("B-KK") || r.startsWith("B-HL") || r.startsWith("B-HP") || r.startsWith("B-HQ")) return { cc: "hk", name: "Hong Kong" };
       if (r.startsWith("B-")) return { cc: "cn", name: "Chine" };
       if (r.startsWith("N")) return { cc: "us", name: "États-Unis" };
       if (r.startsWith("HB-")) return { cc: "ch", name: "Suisse" };
@@ -1101,7 +1103,7 @@
       document.getElementById("progressTitle").textContent =
         `Progression annuelle : ${c.ytdDelivered} / ${c.annualTarget} appareils (${c.annualProgressPct} %)`;
       document.getElementById("progressMeta").textContent =
-        `Base fin nov. : ${c.baselineBeforeDec} · Objectif déc. : ${c.decemberTarget}`;
+        `Base fin nov. : 709 · Objectif déc. : 161`;
 
       document.getElementById("barBase").style.width = `${(c.baselineBeforeDec / c.annualTarget) * 100}%`;
       document.getElementById("barDec").style.width = `${(c.decemberDelivered / c.annualTarget) * 100}%`;
@@ -1388,7 +1390,7 @@
     });
 
     (function init() {
-      const payload = buildPayloadFromRaw(DEFAULT_EXTRACT_2026_12_17);
+      const payload = buildPayloadFromRaw(DEFAULT_EXTRACT_2026_12_18);
       allDeliveries = payload.deliveries || [];
       renderCounter(payload);
       render();
