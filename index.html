@@ -806,15 +806,19 @@
       };
     }
 
-    // Extract du 18/12/2026 (53 livraisons confirmées en décembre, incluant VN-A206)
-    const DEFAULT_EXTRACT_2026_12_18 = {
+    // Extract du 19/12/2026 (56 livraisons confirmées en décembre + VN-A206 conservé)
+    const DEFAULT_EXTRACT_2026_12_19 = {
       "rangeStart": "2026-12-01T00:00:00.000Z",
-      "rangeEnd": "2026-12-18T21:12:00.000Z",
-      "scrapedAt": "2026-12-18T21:12:00.000Z",
-      "decemberDeliveriesCount": 53,
-      "ytdDelivered2026": 762,
-      "remainingTo870": 108,
+      "rangeEnd": "2026-12-19T17:02:03.839Z",
+      "scrapedAt": "2026-12-19T17:02:52.912Z",
+      "decemberDeliveriesCount": 57,
+      "ytdDelivered2026": 766,
+      "remainingTo870": 104,
       "decemberDeliveriesByMsn": {
+        "REG-B-KKS": { "key": "REG-B-KKS", "msn": "—", "type": "A321NX", "registrations": "B-KKS", "airline": "Hong Kong Express", "route": "TLS → Hong Kong Express", "deliveredAt": "2026-12-19T15:58:50.000Z", "summary": "On delivery to Hong Kong Express is Airbus A321NX, B-KKS, from Toulouse" },
+        "REG-RP-C3551": { "key": "REG-RP-C3551", "msn": "—", "type": "A350-1000", "registrations": "RP-C3551", "airline": "Philippine Airlines", "route": "TLS → Philippine Airlines", "deliveredAt": "2026-12-19T15:57:48.000Z", "summary": "On delivery to Philippine Airlines is Airbus A350-1000, RP-C3551, from Toulouse" },
+        "REG-C-GXBU": { "key": "REG-C-GXBU", "msn": "—", "type": "A321NY(XLR)", "registrations": "C-GXBU", "airline": "Air Canada", "route": "XFW → Air Canada", "deliveredAt": "2026-12-19T14:08:56.000Z", "summary": "On delivery to Air Canada is Airbus A321NY(XLR), C-GXBU, from Hamburg" },
+        "REG-VT-NQF": { "key": "REG-VT-NQF", "msn": "—", "type": "A321NX", "registrations": "VT-NQF", "airline": "IndiGo", "route": "BFM → IndiGo", "deliveredAt": "2026-12-19T00:13:48.000Z", "summary": "On delivery to IndiGo is Airbus A321NX, VT-NQF, from Mobile" },
         "REG-VN-A821": { "key": "REG-VN-A821", "msn": "—", "type": "A330-900", "registrations": "VN-A821", "airline": "VietJet Air", "route": "TLS → VietJet Air", "deliveredAt": "2026-12-18T20:06:52.000Z", "summary": "On delivery to VietJet Air is Airbus A330-900, VN-A821, from Toulouse" },
         "REG-N351DU": { "key": "REG-N351DU", "msn": "—", "type": "A220-300", "registrations": "N351DU", "airline": "Delta Air Lines", "route": "BFM → Delta Air Lines", "deliveredAt": "2026-12-18T18:22:39.000Z", "summary": "On delivery to Delta Air Lines is Airbus A220-300, N351DU, from Mobile" },
         "REG-VN-A207": { "key": "REG-VN-A207", "msn": "—", "type": "A321NX", "registrations": "VN-A207", "airline": "VietJet Air", "route": "TLS → VietJet Air", "deliveredAt": "2026-12-18T18:22:07.000Z", "summary": "On delivery to VietJet Air is Airbus A321NX, VN-A207, from Toulouse" },
@@ -910,6 +914,7 @@
     };
 
     const AIRLINE_DOMAIN = {
+      "philippine airlines": "philippineairlines.com",
       "starlux": "starlux-airlines.com",
       "vietjet air": "vietjetair.com",
       "aircalin": "aircalin.com",
@@ -947,6 +952,7 @@
     };
 
     const AIRLINE_COUNTRY = {
+      "philippine airlines": { cc: "ph", name: "Philippines" },
       "starlux": { cc: "tw", name: "Taïwan" },
       "vietjet air": { cc: "vn", name: "Vietnam" },
       "aircalin": { cc: "nc", name: "Nouvelle-Calédonie" },
@@ -989,6 +995,7 @@
 
     function getCountryFromReg(reg) {
       const r = (reg || "").toUpperCase().trim();
+      if (r.startsWith("RP-")) return { cc: "ph", name: "Philippines" };
       if (r.startsWith("VN-")) return { cc: "vn", name: "Vietnam" };
       if (r.startsWith("B-58")) return { cc: "tw", name: "Taïwan" };
       if (r.startsWith("F-O")) return { cc: "nc", name: "Nouvelle-Calédonie" };
@@ -1436,7 +1443,7 @@
     });
 
     (function init() {
-      const payload = buildPayloadFromRaw(DEFAULT_EXTRACT_2026_12_18);
+      const payload = buildPayloadFromRaw(DEFAULT_EXTRACT_2026_12_19);
       allDeliveries = payload.deliveries || [];
       renderCounter(payload);
       render();
