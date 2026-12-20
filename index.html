@@ -778,7 +778,7 @@
       <div class="scroll"><svg id="world" viewBox="0 0 1080 450" aria-label="Pays de destination des vols de livraison"></svg></div>
       <footer><small>Clique sur un pays pour ouvrir les fiches des avions livrés. Les destinations sont en bleu.</small>
       <small id="sync"></small></footer>
-      <small>Dernière escale publiée, hors pays de transit · Dates des annonces en UTC ou relevé initial · <a href="https://ourairports.com/data/">OurAirports</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></small>
+      <small>Dernière escale publiée, sauf F-OLUI rattaché à la Nouvelle-Calédonie · Dates des annonces en UTC ou relevé initial · <a href="https://ourairports.com/data/">OurAirports</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></small>
     </section>
     <div id="content"></div>
     <div id="countryTip" hidden role="tooltip"></div>
@@ -1515,8 +1515,9 @@ function show(data, status) {
   allDeliveries=payload.deliveries;
   for (const d of allDeliveries) {
     d.iata=d.route.split('→').at(-1).trim();
-    d.cc=airports[d.iata]?.[0] || '?';
-    d.summary=d.cc==='?'?label('?'):d.iata+' · '+label(d.cc);
+    const aircalin = d.registrations === 'F-OLUI';
+    d.cc=aircalin ? 'NC' : airports[d.iata]?.[0] || '?';
+    d.summary=aircalin ? label(d.cc)+' · vol TLS → CDG' : d.cc==='?'?label('?'):d.iata+' · '+label(d.cc);
     for(const k of ['airline','route','type','registrations','msn']) {
       d[k]=String(d[k]||'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
     }
