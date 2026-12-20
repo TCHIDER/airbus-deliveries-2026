@@ -773,12 +773,12 @@
     </div>
 
     <section class="atlas">
-      <header><div><h2>Destinations de décembre</h2><div id="mapStats"></div></div>
-      <select aria-label="Filtrer par pays de destination" id="country"></select></header>
-      <div class="scroll"><svg id="world" viewBox="0 0 1080 450" aria-label="Pays de destination des vols de livraison"></svg></div>
-      <footer><small>Clique sur un pays pour ouvrir les fiches des avions livrés. Les destinations sont en bleu.</small>
+      <header><div><h2>Livraisons de décembre par pays d’immatriculation</h2><div id="mapStats"></div></div>
+      <select aria-label="Filtrer par pays d’immatriculation" id="country"></select></header>
+      <div class="scroll"><svg id="world" viewBox="0 0 1080 450" aria-label="Pays d’immatriculation des avions livrés"></svg></div>
+      <footer><small>Clique sur un pays pour ouvrir les fiches des avions livrés. Les pays représentés sont en bleu.</small>
       <small id="sync"></small></footer>
-      <small>Dernière escale publiée, sauf F-OLUI rattaché à la Nouvelle-Calédonie · Dates des annonces en UTC ou relevé initial · <a href="https://ourairports.com/data/">OurAirports</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></small>
+      <small>Classement par immatriculation, avec F-OLUI rattaché à la Nouvelle-Calédonie · Dates des annonces en UTC ou relevé initial · <a href="https://ourairports.com/data/">OurAirports</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></small>
     </section>
     <div id="content"></div>
     <div id="countryTip" hidden role="tooltip"></div>
@@ -983,7 +983,11 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
       if (r.startsWith("RP-")) return { cc: "ph", name: "Philippines" };
       if (r.startsWith("VN-")) return { cc: "vn", name: "Vietnam" };
       if (r.startsWith("B-58")) return { cc: "tw", name: "Taïwan" };
-      if (r.startsWith("F-O")) return { cc: "nc", name: "Nouvelle-Calédonie" };
+      if (r === "F-OLUI") return { cc: "nc", name: "Nouvelle-Calédonie" };
+      if (r.startsWith("F-")) return { cc: "fr", name: "France" };
+      if (r.startsWith("G-")) return { cc: "gb", name: "Royaume-Uni" };
+      if (r.startsWith("EC-")) return { cc: "es", name: "Espagne" };
+      if (r.startsWith("D2-")) return { cc: "ao", name: "Angola" };
       if (r.startsWith("JA")) return { cc: "jp", name: "Japon" };
       if (r.startsWith("EI-")) return { cc: "ie", name: "Irlande" };
       if (r.startsWith("HA-")) return { cc: "hu", name: "Hongrie" };
@@ -1016,7 +1020,7 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
 
     function getAirlineFlag(airline, reg) {
       const key = (airline || "").toLowerCase().trim();
-      const found = AIRLINE_COUNTRY[key] || getCountryFromReg(reg);
+      const found = getCountryFromReg(reg) || AIRLINE_COUNTRY[key];
       if (!found) return { cc: "", name: "" };
       return {
         cc: found.cc,
@@ -1283,7 +1287,7 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
                     <div>${formatShortDate(d.deliveredAt)}</div>
                   </div>
                   <div class="airport-right">
-                    <div class="airport-label">Compagnie · destination</div>
+                    <div class="airport-label">Compagnie · pays d’immatriculation</div>
                     <div class="airport-code">
                       ${f.cc ? `<img class="flag-img" src="${f.url}" alt="${f.name}" loading="lazy" onerror="this.style.display='none'" />` : ""}
                       ${airlineLogoHtml(d.airline)}
@@ -1430,7 +1434,7 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
     });
 
 const names = new Intl.DisplayNames('fr', {type:'region'});
-const label = cc => cc === '?' ? 'Destination inconnue' : names.of(cc);
+const label = cc => cc === '?' ? 'Immatriculation non reconnue' : names.of(cc);
 const selector = document.querySelector('#country');
 const chart = document.querySelector('#world');
 const svg = (tag, attrs, parent) => {
@@ -1493,10 +1497,10 @@ function drawMap(list) {
     groups.get(d.cc).push(d);
   }
   if (!groups.has(country)) country = '';
-  selector.replaceChildren(new Option('Toutes les destinations ('+list.length+')',''));
+  selector.replaceChildren(new Option('Tous les pays ('+list.length+')',''));
   const unknown = groups.get('?')?.length || 0;
   document.querySelector('#mapStats').textContent =
-    (list.length-unknown)+' vols localisés · '+(groups.size-Number(unknown>0))+' pays et territoires · '+unknown+' sans destination';
+    (list.length-unknown)+' avions classés · '+(groups.size-Number(unknown>0))+' pays et territoires · '+unknown+' non classés';
   for (const [cc,flights] of [...groups].sort((a,b)=>b[1].length-a[1].length || label(a[0]).localeCompare(label(b[0])))) {
     const title = label(cc)+' · '+flights.length;
     selector.add(new Option(title,cc));
@@ -1514,10 +1518,8 @@ function show(data, status) {
   const payload = buildPayloadFromRaw({...data,scrapedAt:data.updatedAt || data.scrapedAt});
   allDeliveries=payload.deliveries;
   for (const d of allDeliveries) {
-    d.iata=d.route.split('→').at(-1).trim();
-    const aircalin = d.registrations === 'F-OLUI';
-    d.cc=aircalin ? 'NC' : airports[d.iata]?.[0] || '?';
-    d.summary=aircalin ? label(d.cc)+' · vol TLS → CDG' : d.cc==='?'?label('?'):d.iata+' · '+label(d.cc);
+    d.cc=getCountryFromReg(d.registrations)?.cc.toUpperCase() || '?';
+    d.summary=label(d.cc);
     for(const k of ['airline','route','type','registrations','msn']) {
       d[k]=String(d[k]||'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
     }
