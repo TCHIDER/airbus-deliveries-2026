@@ -1,0 +1,79 @@
+name: Ajouter une livraison
+description: Publier une livraison sur le site Airbus 2026.
+title: "Livraison Airbus"
+body:
+  - type: markdown
+    attributes:
+      value: "Formulaire public. Avec le compte TCHIDER, Create publie ces cinq champs sur le site. Date locale du site de départ. Si le MSN est inconnu, indique À confirmer. Les modifications et fermetures ne changent pas le site."
+  - type: dropdown
+    id: modele
+    attributes:
+      label: Modèle
+      options:
+        - "A220-100"
+        - "A220-300"
+        - "A319neo"
+        - "A320neo"
+        - "A321neo"
+        - "A321LR"
+        - "A321XLR"
+        - "A330-800"
+        - "A330-900"
+        - "A350-900"
+        - "A350-1000"
+        - "A350F"
+        - "A319-153N"
+        - "A320-251N"
+        - "A320-252N"
+        - "A320-253N"
+        - "A320-271N"
+        - "A320-272N"
+        - "A320-273N"
+        - "A320-251NCJ"
+        - "A321-251NX"
+        - "A321-251NX/LR"
+        - "A321-252NX"
+        - "A321-253NX"
+        - "A321-271NX"
+        - "A321-272NX"
+        - "A321-253NY"
+        - "A321-271NY"
+        - "A330-841"
+        - "A330-941"
+        - "A350-941"
+        - "A350-1041"
+    validations:
+      required: true
+  - type: dropdown
+    id: site
+    attributes:
+      label: Site de livraison
+      options:
+        - "TLS — Toulouse"
+        - "XFW — Hambourg"
+        - "YMX — Mirabel"
+        - "BFM — Mobile"
+        - "TSN — Tianjin"
+    validations:
+      required: true
+  - type: input
+    id: compagnie
+    attributes:
+      label: Compagnie
+      placeholder: "Air Canada"
+    validations:
+      required: true
+  - type: input
+    id: msn
+    attributes:
+      label: MSN
+      placeholder: "55474"
+    validations:
+      required: true
+  - type: input
+    id: immat
+    attributes:
+      label: Immatriculation
+      placeholder: "C-FHGK"
+    validations:
+      required: true

@@ -1,0 +1,62 @@
+name: Publication des livraisons Airbus
+on:
+  issues:
+    types: [opened]
+  push:
+    paths: ['.github/form.mjs', '.github/form.test.mjs', '.github/workflows/livraison-auto.yml']
+permissions:
+  contents: read
+jobs:
+  tests:
+    if: github.event_name == 'push' || (github.event.issue.user.id == 369087743 && github.actor == 'TCHIDER' && startsWith(github.event.issue.body, '### Modèle'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --test .github/form.test.mjs
+  publier:
+    needs: tests
+    if: github.repository == 'TCHIDER/airbus-deliveries-2026' && github.event_name == 'issues' && github.event.issue.user.id == 369087743 && github.actor == 'TCHIDER'
+    permissions:
+      contents: write
+      pages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Ajouter une seule livraison
+        id: ajout
+        run: |
+          set -eo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for essai in 1 2 3 4 5; do
+            git fetch origin main
+            git switch --detach FETCH_HEAD
+            node .github/form.mjs
+            git diff --quiet -- index.html && exit 0
+            git add index.html
+            git commit -m "Livraison validée dans la fiche #${{ github.event.issue.number }}"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - name: Déployer et vérifier la fiche
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REG: ${{ steps.ajout.outputs.reg }}
+        run: |
+          test -n "$REG"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || echo "::warning::Contrôle du site en cours"
+          for i in {1..25}; do
+            sleep 10
+            if curl -fsSL --max-time 8 "https://tchider.github.io/airbus-deliveries-2026/?check=$GITHUB_RUN_ID-$i" -o "$RUNNER_TEMP/live.html" && grep -Eq "\"registrations\":[[:space:]]*\"$REG\"" "$RUNNER_TEMP/live.html"; then
+              echo "$REG visible sur le site public" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "::error::Fiche enregistrée dans main. Vérifier le déploiement GitHub Pages."
+          exit 1
