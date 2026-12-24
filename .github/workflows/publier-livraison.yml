@@ -1,0 +1,54 @@
+name: Publier une livraison vérifiée
+on:
+  workflow_dispatch:
+    inputs:
+      livraison:
+        description: Ligne copiée depuis la recherche ICAO24 du tableau privé
+        type: string
+        required: true
+      confirmer:
+        description: Je confirme la livraison et la publication de cette fiche
+        type: boolean
+        default: false
+        required: true
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: publication-livraison
+  cancel-in-progress: false
+jobs:
+  publier:
+    if: github.actor == 'TCHIDER' && github.ref == 'refs/heads/main' && inputs.confirmer
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Vérifier et ajouter une seule livraison
+        env:
+          DELIVERY: ${{ inputs.livraison }}
+        run: |
+          node .github/publish.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Ajouter la livraison vérifiée par le propriétaire"
+          git push origin HEAD:main
+      - name: Actualiser GitHub Pages et vérifier la publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DELIVERY: ${{ inputs.livraison }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || echo "::warning::Vérifier le déploiement Pages"
+          hex=$(echo "$DELIVERY" | cut -d '|' -f1 | tr -d ' ')
+          for i in {1..24}; do
+            sleep 10
+            if curl -fsSL --max-time 6 "https://tchider.github.io/airbus-deliveries-2026/?verification=$GITHUB_RUN_ID-$i" -o "$RUNNER_TEMP/live.html" && grep -Fq "\"icao24\":\"$hex\"" "$RUNNER_TEMP/live.html"; then
+              echo "Livraison visible sur le site public." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "::error::Fiche enregistrée dans main. Vérifier Pages avant de relancer."
+          exit 1
