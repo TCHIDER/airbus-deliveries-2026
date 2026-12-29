@@ -4,7 +4,7 @@ title: "Livraison Airbus"
 body:
   - type: markdown
     attributes:
-      value: "Formulaire public. Avec le compte TCHIDER, Create publie ces cinq champs sur le site. Date locale du site de départ. Si le MSN est inconnu, indique À confirmer. Les modifications et fermetures ne changent pas le site."
+      value: "Formulaire public. Avec le compte TCHIDER, Create publie la livraison sur le site. Date locale du site de départ. Si le MSN est inconnu, indique À confirmer. Les modifications et fermetures ne changent pas le site."
   - type: dropdown
     id: modele
     attributes:
@@ -77,3 +77,19 @@ body:
       placeholder: "C-FHGK"
     validations:
       required: true
+  - type: input
+    id: pays
+    attributes:
+      label: Pays d’immatriculation
+      description: Nom en français ou code ISO à deux lettres (ex. Égypte ou EG).
+      placeholder: Canada
+    validations:
+      required: true
+  - type: input
+    id: logo
+    attributes:
+      label: Logo de la compagnie
+      description: Lien HTTPS direct vers une image publique. Laisser vide pour utiliser le logo du site.
+      placeholder: "https://exemple.com/logo.png"
+    validations:
+      required: false

@@ -10,3 +10,10 @@ test('date locale, doublons et auteur',()=>{
  assert.match(apply(html,{...issue,body:issue.body.replace('98765','À confirmer')}),/REG-F-TEST/);
  for(const v of [{user:{login:'other'}},{body:'invalide'},{body:issue.body.replace('F-TEST','F-XXXX')},{body:issue.body.replace('98765','98766')},{body:issue.body.replace('Compagnie test','<script>')}])assert.throws(()=>apply(next,{...issue,...v}));
 });
+test('pays et logo par livraison',()=>{
+ const submit=(country,url)=>apply(html,{...issue,body:issue.body+'\n\n### Pays d’immatriculation\n\n'+country+'\n\n### Logo de la compagnie\n\n'+url});
+ assert.match(submit('Egypte','https://example.org/a.png?x=1&b=2'),/"countryCode":"EG","logoUrl":"https:\/\/example.org\/a.png/);
+ assert.doesNotMatch(submit('CA','_No response_'),/logoUrl/);
+ assert.throws(()=>submit('inconnu','_No response_'));
+ assert.throws(()=>submit('FR','javascript:alert(1)'));
+});

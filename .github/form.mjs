@@ -2,27 +2,46 @@ import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const models=['A220-100','A220-300','A319neo','A320neo','A321neo','A321LR','A321XLR','A330-800','A330-900','A350-900','A350-1000','A350F','A319-153N','A320-251N','A320-252N','A320-253N','A320-271N','A320-272N','A320-273N','A320-251NCJ','A321-251NX','A321-251NX/LR','A321-252NX','A321-253NX','A321-271NX','A321-272NX','A321-253NY','A321-271NY','A330-841','A330-941','A350-941','A350-1041'];
 const sites={TLS:'Toulouse',XFW:'Hambourg',YMX:'Mirabel',BFM:'Mobile',TSN:'Tianjin'};
-const labels=['Modèle','Site de livraison','Compagnie','MSN','Immatriculation'];
+const labels=['Modèle','Site de livraison','Compagnie','MSN','Immatriculation','Pays d’immatriculation','Logo de la compagnie'];
 const locations=Object.entries(sites).map(([k,v])=>k+' — '+v);
 export function decode(body){
   const blocks=String(body||'').trim().replaceAll('\r','').split(/^### /m);
-  if(blocks.length!==6||blocks.shift().trim())return;
+  if(![6,7,8].includes(blocks.length)||blocks.shift().trim())return;
   const values=blocks.map((b,i)=>{
     const [label,...rest]=b.trim().split('\n');
-    return label.trim()===labels[i]?rest.join('\n').trim().normalize('NFC'):'';
+    if(label.trim()!==labels[i])return null;
+    const value=rest.join('\n').trim().normalize('NFC');
+    return i===6 && value==='_No response_'?'':value;
   });
   if(!models.includes(values[0])||!locations.includes(values[1])||
-    values.some(x=>!x||x==='_No response_'||/[\x00-\x1f]/.test(x)))return;
+    values.some((x,i)=>x===null||(!x&&i!==6)||x==='_No response_'||/[\x00-\x1f]/.test(x)))return;
   return values;
 }
 const tz={TLS:'Europe/Paris',XFW:'Europe/Berlin',YMX:'America/Toronto',BFM:'America/Chicago',TSN:'Asia/Shanghai'};
 const family=t=>/^A3(18|19|20|21)/.test(t)?'A320':t.slice(0,4);
 const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function countryCode(input){
+ const names=new Intl.DisplayNames('fr',{type:'region',fallback:'none'});
+ const key=x=>norm(x.normalize('NFD'));
+ const wanted=key(input);
+ for(let i=0;i<676;i++){
+   const cc=String.fromCharCode(65+Math.floor(i/26),65+i%26);
+   const name=names.of(cc);
+   if(name&&cc!=='ZZ'&&(cc===wanted||key(name)===wanted))return cc;
+ }
+ throw Error('Pays inconnu. Utiliser le code ISO à deux lettres.');
+}
+function logoUrl(input){
+ const url=new URL(input);
+ if(!/^https:\/\//i.test(input)||url.username||url.password||/[<>"\s]/.test(input)||input.length>2048)
+   throw Error('Lien HTTPS direct requis pour le logo.');
+ return url.href;
+}
 export function apply(html,issue,now=new Date()){
  if(issue.user?.login!=='TCHIDER'||issue.user?.id!==369087743||issue.pull_request)throw Error('Auteur non autorisé');
  const values=decode(issue.body);
  if(!values)throw Error('Formulaire incomplet');
- const [type,location,airline,input,reg]=values;
+ const [type,location,airline,input,reg,pays,logo]=values;
  const registrations=reg.toUpperCase(),site=location.slice(0,3);
  const msn=/^(à confirmer|a confirmer|inconnu|n\/a|[-—?])$/iu.test(input)?'À confirmer':input.replace(/^0+(?=\d)/,'');
  if(!/^[A-Z0-9][A-Z0-9-]{2,11}$/.test(registrations)||!/[A-Z]/.test(registrations)||
@@ -39,6 +58,8 @@ export function apply(html,issue,now=new Date()){
  if(dupe||Object.hasOwn(rows,key))throw Error('Doublon ou conflit sur immatriculation ou MSN. Aucune modification.');
  if(!json.endsWith('}}'))throw Error('Format inattendu');
  const row={key,msn,type,registrations,airline,route:site+' → destination à confirmer',site,deliveredAt,dateSource:'manual'};
+ if(pays)row.countryCode=countryCode(pays);
+ if(logo)row.logoUrl=logoUrl(logo);
  const next=json.replace(/^(\{"updatedAt":\s*)"[^"]+"/,'$1"'+now.toISOString()+'"').slice(0,-2)+', '+JSON.stringify(key)+': '+JSON.stringify(row)+'}}';
  data.updatedAt=now.toISOString();rows[key]=row;
  if(JSON.stringify(data)!==JSON.stringify(JSON.parse(next)))throw Error('Contenu inattendu');

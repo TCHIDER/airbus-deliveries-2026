@@ -990,9 +990,9 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
       return null;
     }
 
-    function getAirlineFlag(airline, reg) {
+    function getAirlineFlag(airline, reg, countryCode) {
       const key = (airline || "").toLowerCase().trim();
-      const found = getCountryFromReg(reg) || AIRLINE_COUNTRY[key];
+      const found = countryCode ? {cc:countryCode.toLowerCase(),name:label(countryCode)} : getCountryFromReg(reg) || AIRLINE_COUNTRY[key];
       if (!found) return { cc: "", name: "" };
       return {
         cc: found.cc,
@@ -1001,20 +1001,20 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
       };
     }
 
-    function airlineLogoHtml(airline) {
+    function airlineLogoHtml(airline, logoUrl) {
       const key = logoKey(airline);
       if (!key) return "";
       const code = logoCodes.get(key);
-      const src = logoImages[code];
-      const size = ['_', 'CR'].includes(code) ? 'wide' : ['GY','G5','QR','ME','LJ','OU','PN','AD','9C','XY'].includes(code) ? 'horizontal' : '';
+      const src = logoUrl ? logoUrl.replaceAll('&','&amp;').replaceAll('"','&quot;') : logoImages[code];
+      const size = logoUrl || ['_', 'CR'].includes(code) ? 'wide' : ['GY','G5','QR','ME','LJ','OU','PN','AD','9C','XY'].includes(code) ? 'horizontal' : '';
       const initials = (String(airline).match(/[A-Za-z0-9]+/g)||[]).map(word=>word[0]).join('').slice(0,2).toUpperCase() || key.slice(0,2).toUpperCase();
       return '<span class="airline-logo-badge '+size+'" aria-hidden="true">' +
         (src ? '<img class="airline-logo-img" src="'+src+'" alt="" onerror="this.replaceWith(document.createTextNode(this.nextElementSibling.textContent))">' : '') +
         '<span '+(src?'hidden':'')+'>'+initials+'</span></span>';
     }
 
-    function flagHtml(airline, reg) {
-      const f = getAirlineFlag(airline, reg);
+    function flagHtml(airline, reg, countryCode) {
+      const f = getAirlineFlag(airline, reg, countryCode);
       if (!f.cc) return "";
       return `
         <span class="flag-pill" title="${f.name}">
@@ -1120,7 +1120,7 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const site = getSite(d.route);
       const aircraft = getAircraftFamily(d.type);
-      const f = getAirlineFlag(d.airline, d.registrations);
+      const f = getAirlineFlag(d.airline, d.registrations, d.countryCode);
 
       if (currentSite !== "ALL" && site !== currentSite) return false;
       if (!ignoreAircraft && currentAircraft !== "ALL" && aircraft !== currentAircraft) return false;
@@ -1203,7 +1203,7 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
           const city = CITY_MAP[site] || site;
           const link = fr24Url(d.registrations);
           const visual = getAircraftVisual(d.type, d.registrations);
-          const f = getAirlineFlag(d.airline, d.registrations);
+          const f = getAirlineFlag(d.airline, d.registrations, d.countryCode);
           const airlineLabel = d.airline && d.airline !== "—" ? d.airline : "Compagnie non précisée";
 
           return `
@@ -1213,8 +1213,8 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
                   <div class="bc-model">${d.type}</div>
                   <div class="bc-airline">
                     <span>● ${airlineLabel}</span>
-                    ${flagHtml(d.airline, d.registrations)}
-                    ${airlineLogoHtml(d.airline)}
+                    ${flagHtml(d.airline, d.registrations, d.countryCode)}
+                    ${airlineLogoHtml(d.airline, d.logoUrl)}
                   </div>
                 </div>
                 <div class="bc-badges">
@@ -1250,7 +1250,7 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
                     <div class="airport-label">Compagnie · pays d’immatriculation</div>
                     <div class="airport-code">
                       ${f.cc ? `<img class="flag-img" src="${f.url}" alt="${f.name}" loading="lazy" onerror="this.style.display='none'" />` : ""}
-                      ${airlineLogoHtml(d.airline)}
+                      ${airlineLogoHtml(d.airline, d.logoUrl)}
                       <span>${airlineLabel}</span>
                     </div>
                     <div class="airport-city">${d.summary}</div>
@@ -1322,8 +1322,8 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
             <td>
               <div style="display:flex;align-items:center;gap:8px;">
                 <span>${d.airline}</span>
-                ${flagHtml(d.airline, d.registrations)}
-                ${airlineLogoHtml(d.airline)}
+                ${flagHtml(d.airline, d.registrations, d.countryCode)}
+                ${airlineLogoHtml(d.airline, d.logoUrl)}
               </div>
             </td>
             <td>${d.route}<br>${label(d.cc)}</td>
@@ -1478,7 +1478,7 @@ function show(data, status) {
   const payload = buildPayloadFromRaw({...data,scrapedAt:data.updatedAt || data.scrapedAt});
   allDeliveries=payload.deliveries;
   for (const d of allDeliveries) {
-    d.cc=(getCountryFromReg(d.registrations)?.cc||AIRLINE_COUNTRY[(d.airline||"").toLowerCase()]?.cc||'?').toUpperCase();
+    d.cc=(d.countryCode||getCountryFromReg(d.registrations)?.cc||AIRLINE_COUNTRY[(d.airline||"").toLowerCase()]?.cc||'?').toUpperCase();
     d.summary=label(d.cc);
     for(const k of ['airline','route','type','registrations','msn']) {
       d[k]=String(d[k]||'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
