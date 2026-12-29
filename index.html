@@ -942,8 +942,8 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
       "gulf air": { cc: "bh", name: "Bahreïn" },
       "easyjet": { cc: "gb", name: "Royaume-Uni" },
       "uzbekistan airways": { cc: "hy", name: "Uzbekistan" },
-      "air caro": { cc: "sm", name: "Egypt" },
-       "air caro": { cc: "kb", name: "Bhutan" }
+    "air caro": { cc: "eg", name: "Égypte" },
+    "drukair": { cc: "bt", name: "Bhoutan" }
     };
 
     function getCountryFromReg(reg) {
@@ -952,6 +952,9 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
       if (r.startsWith("VN-")) return { cc: "vn", name: "Vietnam" };
       if (r.startsWith("B-58")) return { cc: "tw", name: "Taïwan" };
       if (r === "F-OLUI") return { cc: "nc", name: "Nouvelle-Calédonie" };
+      if (r.startsWith("SU-")) return { cc: "eg", name: "Égypte" };
+      if (r.startsWith("A5-")) return { cc: "bt", name: "Bhoutan" };
+      if (r.startsWith("UK")) return { cc: "hy", name: "Ouzbékistan" };
       if (r.startsWith("F-")) return { cc: "fr", name: "France" };
       if (r.startsWith("G-")) return { cc: "gb", name: "Royaume-Uni" };
       if (r.startsWith("EC-")) return { cc: "es", name: "Espagne" };
@@ -1474,7 +1477,7 @@ function show(data, status) {
   const payload = buildPayloadFromRaw({...data,scrapedAt:data.updatedAt || data.scrapedAt});
   allDeliveries=payload.deliveries;
   for (const d of allDeliveries) {
-    d.cc=getCountryFromReg(d.registrations)?.cc.toUpperCase() || '?';
+    d.cc=(getCountryFromReg(d.registrations)?.cc||AIRLINE_COUNTRY[(d.airline||"").toLowerCase()]?.cc||'?').toUpperCase();
     d.summary=label(d.cc);
     for(const k of ['airline','route','type','registrations','msn']) {
       d[k]=String(d[k]||'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
