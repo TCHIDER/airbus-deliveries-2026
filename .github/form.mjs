@@ -55,7 +55,8 @@ export function apply(html,issue,now=new Date()){
  const key=msn==='À confirmer'?'REG-'+registrations:family(type)+'-'+msn;
  const dupe=Object.values(rows).find(x=>norm(x.registrations)===norm(registrations)||(msn!=='À confirmer'&&Number(x.msn)===Number(msn)&&family(x.type||'')===family(type)));
  if(dupe&&norm(dupe.registrations)===norm(registrations)&&dupe.site===site&&dupe.type===type&&dupe.airline===airline&&String(dupe.msn)===msn)return html;
- if(dupe||Object.hasOwn(rows,key))throw Error('Doublon ou conflit sur immatriculation ou MSN. Aucune modification.');
+ if(dupe&&dupe.auto===true){delete rows[dupe.key];}
+ else if(dupe||Object.hasOwn(rows,key))throw Error('Doublon ou conflit sur immatriculation ou MSN. Aucune modification.');
  if(!json.endsWith('}}'))throw Error('Format inattendu');
  const row={key,msn,type,registrations,airline,route:site+' → destination à confirmer',site,deliveredAt,dateSource:'manual'};
  if(pays)row.countryCode=countryCode(pays);
