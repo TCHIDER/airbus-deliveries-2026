@@ -12,7 +12,7 @@ export function insert(html,line,now=new Date()){
     (airline !== 'À confirmer' && !/^[\p{L}\p{M}0-9 .&'’()+-]{2,65}$/u.test(airline))||!/[\p{L}]/u.test(airline)||
     !/^(TLS|XFW|YMX|BFM|TSN)$/.test(site)||!/^([A-Z]{3})?$/.test(to)||
     ['TLS','XFW','YMX','BFM','TSN'].includes(to)||(!/^(À confirmer|[1-9]\d{0,5})?$/.test(msn)))
-    throw Error('Vérifier identité, indicatif, type et trajet. Essais exclus.');
+    { console.log('Validation failed:', {icao24,registrations,callsign,type,airline,site,to,deliveredAt,msn}); throw Error('Vérifier identité, indicatif, type et trajet. Essais exclus.'); }
   if(!/^2026-12-\d\d$/.test(deliveredAt)||new Date(deliveredAt).toISOString().slice(0,10)!==deliveredAt||
     deliveredAt>new Intl.DateTimeFormat('sv-SE',{timeZone:{TLS:'Europe/Paris',XFW:'Europe/Berlin',BFM:'America/Chicago',YMX:'America/Toronto',TSN:'Asia/Shanghai'}[site]}).format(now))
     throw Error('Date locale attendue en décembre 2026, jamais dans le futur.');
