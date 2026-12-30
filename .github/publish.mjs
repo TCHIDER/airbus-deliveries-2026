@@ -9,7 +9,7 @@ export function insert(html,line,now=new Date()){
     (registrations !== 'À confirmer' && (!/^[A-Z0-9][A-Z0-9-]{2,9}$/.test(registrations)||!/[A-Z]/.test(registrations)))||
     (callsign !== 'À confirmer' && (!/^[A-Z0-9]{3,8}$/.test(callsign)||/^(AIB|ABK|AIRBUS|TST|TEST|BGA|UNKNOWN|000)/.test(callsign)))||
     (!/^(À confirmer|A(?:220|318|319|320|321|330|350)(?:-[A-Z0-9/]{1,12})?)$/.test(type))||
-    !/^[\p{L}\p{M}0-9 .&'’()+-]{2,65}$/u.test(airline)||!/[\p{L}]/u.test(airline)||
+    (airline !== 'À confirmer' && !/^[\p{L}\p{M}0-9 .&'’()+-]{2,65}$/u.test(airline))||!/[\p{L}]/u.test(airline)||
     !/^(TLS|XFW|YMX|BFM|TSN)$/.test(site)||!/^([A-Z]{3})?$/.test(to)||
     ['TLS','XFW','YMX','BFM','TSN'].includes(to)||(!/^(À confirmer|[1-9]\d{0,5})?$/.test(msn)))
     throw Error('Vérifier identité, indicatif, type et trajet. Essais exclus.');
