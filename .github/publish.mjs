@@ -6,8 +6,8 @@ export function insert(html,line,now=new Date()){
   if(fields.length!==9)throw Error('Copier la ligne complète du tableau privé.');
   const [icao24,registrations,callsign,type,airline,site,to,deliveredAt,msn]=fields;
   if(!/^[A-F0-9]{6}$/.test(icao24)||/^(000000|FFFFFF)$/.test(icao24)||
-    !/^[A-Z0-9][A-Z0-9-]{2,9}$/.test(registrations)||!/[A-Z]/.test(registrations)||
-    !/^[A-Z0-9]{3,8}$/.test(callsign)||/^(AIB|ABK|AIRBUS|TST|TEST|BGA|UNKNOWN|000)/.test(callsign)||
+    (registrations !== 'À confirmer' && (!/^[A-Z0-9][A-Z0-9-]{2,9}$/.test(registrations)||!/[A-Z]/.test(registrations)))||
+    (callsign !== 'À confirmer' && (!/^[A-Z0-9]{3,8}$/.test(callsign)||/^(AIB|ABK|AIRBUS|TST|TEST|BGA|UNKNOWN|000)/.test(callsign)))||
     (!/^(À confirmer|A(?:220|318|319|320|321|330|350)(?:-[A-Z0-9/]{1,12})?)$/.test(type))||
     !/^[\p{L}\p{M}0-9 .&'’()+-]{2,65}$/u.test(airline)||!/[\p{L}]/u.test(airline)||
     !/^(TLS|XFW|YMX|BFM|TSN)$/.test(site)||!/^([A-Z]{3})?$/.test(to)||
