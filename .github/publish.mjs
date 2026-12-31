@@ -20,10 +20,11 @@ export function insert(html,line,now=new Date()){
   if(start<0||end<0)throw Error('Format du site inconnu.');
   const data=JSON.parse(html.slice(start+5,end)),rows=data.decemberDeliveriesByMsn;
   const family=t=>/^A3(18|19|20|21)/.test(t)?'A320':t.slice(0,4);
-  const key=msn?family(type)+'-'+msn:'REG-'+registrations;
+  const unknown=v=>!v||/^(À confirmer|—|)$/u.test(String(v).trim());
+  const key=!unknown(msn)?family(type)+'-'+msn:!unknown(registrations)?'REG-'+registrations:'AUTO-'+icao24.toUpperCase();
   const dupe=Object.values(rows).find(x=>norm(x.icao24)===icao24||
-    norm(x.registrations)===norm(registrations)||
-    (msn&&String(x.msn)===msn&&family(x.type||'')===family(type)));
+    (!unknown(registrations)&&!unknown(x.registrations)&&norm(x.registrations)===norm(registrations))||
+    (!unknown(msn)&&!unknown(x.msn)&&String(x.msn)===msn&&family(x.type||'')===family(type)));
   if(dupe||Object.hasOwn(rows,key))throw Error('Appareil déjà présent. Vérifier le site avant toute correction.');
   const row={key,msn:msn||'À confirmer',type,registrations,airline,route:site+' → '+(to||'destination à confirmer'),site,deliveredAt,dateSource:'manual',callsign,flight:callsign,icao24};
   const json=html.slice(start+5,end);
