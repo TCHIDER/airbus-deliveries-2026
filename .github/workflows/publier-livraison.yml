@@ -23,20 +23,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Vérifier et ajouter une seule livraison
+        id: ajout
         env:
           DELIVERY: ${{ inputs.livraison }}
         run: |
+          node --test .github/publish.test.mjs
           node .github/publish.mjs
+          git diff --quiet -- index.html && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
           git commit -m "Ajouter la livraison vérifiée par le propriétaire"
           git push origin HEAD:main
+          echo "published=true" >> "$GITHUB_OUTPUT"
       - name: Actualiser GitHub Pages et vérifier la publication
+        if: steps.ajout.outputs.published == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           DELIVERY: ${{ inputs.livraison }}
