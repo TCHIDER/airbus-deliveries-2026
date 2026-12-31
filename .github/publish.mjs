@@ -21,6 +21,7 @@ export function insert(html,line,now=new Date()){
   const data=JSON.parse(html.slice(start+5,end)),rows=data.decemberDeliveriesByMsn;
   const family=t=>/^A3(18|19|20|21)/.test(t)?'A320':t.slice(0,4);
   const unknown=v=>!v||/^(À confirmer|—|)$/u.test(String(v).trim());
+  if([registrations,type,airline,msn].every(unknown))throw Error("Fiche sans identité. Renseigner une information sur l’appareil avant publication.");
   const key=!unknown(msn)?family(type)+'-'+msn:!unknown(registrations)?'REG-'+registrations:'AUTO-'+icao24.toUpperCase();
   const dupe=Object.values(rows).find(x=>norm(x.icao24)===icao24||
     (!unknown(registrations)&&!unknown(x.registrations)&&norm(x.registrations)===norm(registrations))||
