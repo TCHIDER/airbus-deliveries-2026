@@ -932,6 +932,7 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
       "jazeera airways": { cc: "kw", name: "Koweït" },
       "american airlines": { cc: "us", name: "États-Unis" },
       "airblue": { cc: "pk", name: "Pakistan" },
+      "latam": { cc: "br", name: "Brésil" },
       "qantaslink": { cc: "au", name: "Australie" },
       "jin air": { cc: "kr", name: "Corée du Sud" },
       "air india": { cc: "in", name: "Inde" },
@@ -975,7 +976,7 @@ const borders = {"FJ":"M1080,303 1080,305 1078,305 1076,306 1076,305 1077,304 10
       if (r.startsWith("HB-")) return { cc: "ch", name: "Suisse" };
       if (r.startsWith("HZ-")) return { cc: "sa", name: "Arabie saoudite" };
       if (r.startsWith("VT-")) return { cc: "in", name: "Inde" };
-      if (r.startsWith("PR-") || r.startsWith("PP-")) return { cc: "br", name: "Brésil" };
+      if (r.startsWith("PR-") || r.startsWith("PP-") || r.startsWith("PS-")) return { cc: "br", name: "Brésil" };
       if (r.startsWith("TC-")) return { cc: "tr", name: "Turquie" };
       if (r.startsWith("OH-")) return { cc: "fi", name: "Finlande" };
       if (r.startsWith("OD-")) return { cc: "lb", name: "Liban" };

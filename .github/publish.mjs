@@ -5,7 +5,7 @@ export function insert(html,line,now=new Date()){
   const fields=line.trim().split('|').map(v=>v.trim());
   if(fields.length!==9)throw Error('Copier la ligne complète du tableau privé.');
   const [icao24,registrations,callsign,type,airline,site,to,deliveredAt,msn]=fields;
-  if(!/^[A-F0-9]{6}$/.test(icao24)||/^(000000|FFFFFF)$/.test(icao24)||
+  if(!/^[A-Fa-f0-9]{6}$/.test(icao24)||/^(000000|FFFFFF)$/.test(icao24)||
     (registrations !== 'À confirmer' && (!/^[A-Z0-9][A-Z0-9-]{2,9}$/.test(registrations)||!/[A-Z]/.test(registrations)))||
     (callsign !== 'À confirmer' && (!/^[A-Z0-9]{3,8}$/.test(callsign)||/^(AIB|ABK|AIRBUS|TST|TEST|BGA|UNKNOWN|000)/.test(callsign)))||
     (!/^(À confirmer|A(?:220|318|319|320|321|330|350)(?:-[A-Z0-9/]{1,12})?)$/.test(type))||
@@ -28,9 +28,13 @@ export function insert(html,line,now=new Date()){
   const row={key,msn:msn||'À confirmer',type,registrations,airline,route:site+' → '+(to||'destination à confirmer'),site,deliveredAt,dateSource:'manual',callsign,flight:callsign,icao24};
   const json=html.slice(start+5,end);
   if(!json.endsWith('}}'))throw Error('Format de liste inattendu.');
-  const next=json.replace('"updatedAt": "'+data.updatedAt+'"','"updatedAt": "'+now.toISOString()+'"').slice(0,-2)+', '+JSON.stringify(key)+': '+JSON.stringify(row)+'}}';
+  const nowIso = now.toISOString();
+  // Using a regex to be more robust for space after colon
+  const next = json.replace(/"updatedAt"\s*:\s*"[^"]+"/, '"updatedAt":"'+nowIso+'"').slice(0,-2)+', '+JSON.stringify(key)+': '+JSON.stringify(row)+'}}';
   const check=JSON.parse(next);
-  if(check.updatedAt!==now.toISOString()||check.decemberDeliveriesByMsn[key].icao24!==icao24)throw Error('Échec de vérification');
+  if(check.updatedAt!==nowIso||check.decemberDeliveriesByMsn[key].icao24!==icao24) {
+    throw Error('Échec de vérification');
+  }
   delete check.decemberDeliveriesByMsn[key];
   check.updatedAt=data.updatedAt;
   if(JSON.stringify(data)!==JSON.stringify(check))throw Error('Modification inattendue');
