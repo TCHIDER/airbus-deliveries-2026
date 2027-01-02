@@ -13,12 +13,12 @@ export function insert(html,line,now=new Date()){
     !/^(TLS|XFW|YMX|BFM|TSN)$/.test(site)||!/^([A-Z]{3})?$/.test(to)||
     ['TLS','XFW','YMX','BFM','TSN'].includes(to)||(!/^(À confirmer|[1-9]\d{0,5})?$/.test(msn)))
     { console.log('Validation failed:', {icao24,registrations,callsign,type,airline,site,to,deliveredAt,msn}); throw Error('Vérifier identité, indicatif, type et trajet. Essais exclus.'); }
-  if(!/^2026-12-\d\d$/.test(deliveredAt)||new Date(deliveredAt).toISOString().slice(0,10)!==deliveredAt||
+  if(!/^(2026-12|2027-01)-\d\d$/.test(deliveredAt)||new Date(deliveredAt).toISOString().slice(0,10)!==deliveredAt||
     deliveredAt>new Intl.DateTimeFormat('sv-SE',{timeZone:{TLS:'Europe/Paris',XFW:'Europe/Berlin',BFM:'America/Chicago',YMX:'America/Toronto',TSN:'Asia/Shanghai'}[site]}).format(now))
-    throw Error('Date locale attendue en décembre 2026, jamais dans le futur.');
+    throw Error('Date locale attendue en décembre 2026 ou janvier 2027, jamais dans le futur.');
   const start=html.lastIndexOf('show({"updatedAt"'),end=html.indexOf(', "Dernière mise à jour");',start);
   if(start<0||end<0)throw Error('Format du site inconnu.');
-  const data=JSON.parse(html.slice(start+5,end)),rows=data.decemberDeliveriesByMsn;
+  const data=JSON.parse(html.slice(start+5,end)),rows=data.januaryDeliveriesByMsn||data.decemberDeliveriesByMsn;
   const family=t=>/^A3(18|19|20|21)/.test(t)?'A320':t.slice(0,4);
   const unknown=v=>!v||/^(À confirmer|—|)$/u.test(String(v).trim());
   if([registrations,type,airline,msn].every(unknown))return html;
