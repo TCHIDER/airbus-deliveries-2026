@@ -34,10 +34,10 @@ export function insert(html,line,now=new Date()){
   // Using a regex to be more robust for space after colon
   const next = json.replace(/"updatedAt"\s*:\s*"[^"]+"/, '"updatedAt":"'+nowIso+'"').slice(0,-2)+', '+JSON.stringify(key)+': '+JSON.stringify(row)+'}}';
   const check=JSON.parse(next);
-  if(check.updatedAt!==nowIso||check.decemberDeliveriesByMsn[key].icao24!==icao24) {
+  if(check.updatedAt!==nowIso||check.januaryDeliveriesByMsn[key].icao24!==icao24) {
     throw Error('Échec de vérification');
   }
-  delete check.decemberDeliveriesByMsn[key];
+  delete check.januaryDeliveriesByMsn[key];
   check.updatedAt=data.updatedAt;
   if(JSON.stringify(data)!==JSON.stringify(check))throw Error('Modification inattendue');
   return html.slice(0,start+5)+next+html.slice(end);
